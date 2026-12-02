@@ -56,6 +56,67 @@ class SmartyInjectionTest : BasePlatformTestCase() {
         assertEquals(emptyList<String>(), errors)
     }
 
+    private fun errors(): List<String> {
+        val text = myFixture.editor.document.text
+        return myFixture.doHighlighting(HighlightSeverity.ERROR)
+            .map { "${it.description} at '${text.substring(it.startOffset, it.endOffset)}' (${it.startOffset})" }
+    }
+
+    fun testTagsStandInForValuesInJavaScript() {
+        myFixture.configureByText(
+            "form.tpl",
+            $$"""
+            {registerJs}
+                var label = {$chart->name}.seriesContainer.createChild(am4core.Label);
+                var item = index{$id} + {$offset};
+                var layers = {
+                    'Streets': streets,
+                    {* 'Satellite': satellite *}
+                };
+            {/registerJs}
+            {registerCss}
+                .box-{$id} { width: {$width}%; }
+            {/registerCss}
+            """.trimIndent(),
+        )
+        assertEquals(emptyList<String>(), errors())
+    }
+
+    fun testTagThatOpensACall() {
+        myFixture.configureByText(
+            "form.tpl",
+            $$"""
+            {registerJs}
+                {$selector}{ldelim}
+                    id: 'field-{$cnt}-label',
+                    validate: function (attribute, value, messages) {ldelim}
+                        yii.validation.required(value, messages, {ldelim}message: 'Required'{rdelim});
+                    {rdelim}
+                {rdelim});
+                {$selector}{ldelim}id: 'other'{rdelim});
+            {/registerJs}
+            """.trimIndent(),
+        )
+        assertEquals(emptyList<String>(), errors())
+    }
+
+    fun testDelimiterTagsInHtmlStyleAndScript() {
+        myFixture.configureByText(
+            "page.tpl",
+            """
+            <svg><defs><style>.b{ldelim}fill:#18b3c0;{rdelim}.b,.d{ldelim}stroke-width:0px;{rdelim}</style></defs></svg>
+            <style>
+                .a {ldelim} color: red; {rdelim}
+            </style>
+            <script>
+                if (window.x) {ldelim} console.log(1); {rdelim}
+            </script>
+            <p>{ldelim}text{rdelim}</p>
+            """.trimIndent(),
+        )
+        assertEquals(emptyList<String>(), errors())
+    }
+
     fun testAllBranchesOfNestedBlocksAreCode() {
         myFixture.configureByText("form.tpl", DELIMITERS)
         assertEquals("JavaScript", injectedLanguageAt("var that"))

@@ -9,6 +9,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.smartyplugin.lang.SmartyLanguage
 import com.smartyplugin.lexer.SmartyTokenTypes.ASSIGN
 import com.smartyplugin.lexer.SmartyTokenTypes.ATTR_NAME
+import com.smartyplugin.lexer.SmartyTokenTypes.COMMENT
 import com.smartyplugin.lexer.SmartyTokenTypes.CONFIG_VAR
 import com.smartyplugin.lexer.SmartyTokenTypes.CONSTANT
 import com.smartyplugin.lexer.SmartyTokenTypes.IDENTIFIER
@@ -58,13 +59,17 @@ object SmartyPsiUtil {
 
     /**
      * What a Smarty tag inside `{registerJs}` / `{registerCss}` code stands for in that code: `{ldelim}` and
-     * `{rdelim}` print a brace, any other tag a value (`var id = {$model->id};`). One character, see SmartyCodeLayout.
+     * `{rdelim}` print a brace, a comment nothing (a code comment), any other tag a value: an identifier in
+     * JavaScript (`var id = {$model->id};`, `{$chart}.series`), a number in CSS (`width: {$w}%`).
      */
     @JvmStatic
-    fun codeStandIn(tag: ASTNode): String = when (tagName(tag)) {
-        "ldelim" -> "{"
-        "rdelim" -> "}"
-        else -> "0"
+    fun codeStandIn(tag: ASTNode, javaScript: Boolean): String = when {
+        tag.elementType === COMMENT -> "/**/"
+        else -> when (tagName(tag)) {
+            "ldelim" -> "{"
+            "rdelim" -> "}"
+            else -> if (javaScript) "_" else "0"
+        }
     }
 
     @JvmStatic

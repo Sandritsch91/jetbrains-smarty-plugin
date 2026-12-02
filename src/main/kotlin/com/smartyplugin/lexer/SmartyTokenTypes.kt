@@ -15,7 +15,7 @@ object SmartyTokenTypes {
     @JvmField val OUTER_ELEMENT_TYPE: IElementType = OuterLanguageElementType("SMARTY_FRAGMENT", SmartyLanguage)
 
     @JvmField val TEMPLATE_DATA: TemplateDataElementType =
-        TemplateDataElementType("SMARTY_TEMPLATE_DATA", SmartyLanguage, TEMPLATE_TEXT, OUTER_ELEMENT_TYPE)
+        SmartyTemplateDataElementType(TEMPLATE_TEXT, OUTER_ELEMENT_TYPE)
 
     @JvmField val COMMENT: IElementType = SmartyTokenType("COMMENT")
     @JvmField val LDELIM: IElementType = SmartyTokenType("LDELIM")

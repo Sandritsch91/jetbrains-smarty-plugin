@@ -11,6 +11,8 @@
 ### Fixed
 
 - A tag in a double-quoted string that starts with a quote (`"{"Name"|t:"app"}"`) no longer ends the string early
+- No false JavaScript errors in `{registerJs}` around tags that print a value used as an object (`{$chart}.series`), Smarty comments, and a tag that prints the start of a call (`{$selector}{ldelim} ... {rdelim});`)
+- `{ldelim}` and `{rdelim}` inside HTML `<style>` and `<script>` count as the braces they print: no false CSS / JavaScript errors
 
 ## [0.1.2] - 2026-11-25
 

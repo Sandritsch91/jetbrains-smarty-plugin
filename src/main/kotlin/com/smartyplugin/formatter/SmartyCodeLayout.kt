@@ -52,6 +52,7 @@ internal object SmartyCodeLayout {
      * (`{if}`, `{else}`, `{/if}`); other tags stand for what they print ([SmartyPsiUtil.codeStandIn]).
      */
     fun pieces(body: ASTNode, structural: (block: ASTNode, tag: ASTNode) -> String): List<Piece> {
+        val javaScript = LANGUAGES[SmartyPsiUtil.blockName(body.treeParent)] == "JavaScript"
         val result = ArrayList<Piece>()
         fun walk(container: ASTNode) {
             var child = container.firstChildNode
@@ -67,18 +68,91 @@ internal object SmartyCodeLayout {
                                 part.elementType === BLOCK_BODY -> walk(part)
                                 isJavaBlank(part.text) -> {}
                                 BLOCK_PARTS.contains(part.elementType) -> result.add(Piece(part, false, structural(child, part)))
-                                else -> result.add(Piece(part, false, SmartyPsiUtil.codeStandIn(part)))
+                                else -> result.add(Piece(part, false, SmartyPsiUtil.codeStandIn(part, javaScript)))
                             }
                             part = part.treeNext
                         }
                     }
-                    else -> result.add(Piece(child, false, SmartyPsiUtil.codeStandIn(child)))
+                    else -> result.add(Piece(child, false, SmartyPsiUtil.codeStandIn(child, javaScript)))
                 }
                 child = child.treeNext
             }
         }
         walk(body)
+        if (javaScript) opensCalls(result)
         return result
+    }
+
+    /**
+     * `{$selector}{ldelim} ... {rdelim});`: the tag prints the start of a call (`jQuery('#f').yiiActiveForm('add', `),
+     * which the code closes. When the code has a `)` without a `(`, the nearest value tag before it that is directly
+     * followed by an object literal stands in for a call: `_(`.
+     */
+    private fun opensCalls(pieces: MutableList<Piece>) {
+        val candidates = ArrayDeque<Int>() // value tags followed by "{", not yet used
+        var depth = 0
+        val scanner = CodeScanner()
+        for ((index, piece) in pieces.withIndex()) {
+            if (!piece.code) {
+                if (scanner.inCode() && piece.standIn == "_" && startsObject(pieces, index + 1)) candidates.push(index)
+                scanner.feed(piece.standIn) { }
+                continue
+            }
+            scanner.feed(piece.node.chars) { c ->
+                if (c == '(') depth++
+                if (c == ')') {
+                    if (depth > 0) depth--
+                    else candidates.poll()?.let { pieces[it] = Piece(pieces[it].node, false, "_(") }
+                }
+            }
+        }
+    }
+
+    /** Whether the code from [index] on starts with "{": a `{ldelim}` tag or code text. */
+    private fun startsObject(pieces: List<Piece>, index: Int): Boolean {
+        for (i in index until pieces.size) {
+            val piece = pieces[i]
+            if (!piece.code) return piece.standIn == "{"
+            val text = piece.node.text.trimStart()
+            if (text.isNotEmpty()) return text[0] == '{'
+        }
+        return false
+    }
+
+    /** Strings and comments of JavaScript code fed in pieces; reports the characters that are code. */
+    private class CodeScanner {
+        private var quote = '\u0000'
+        private var blockComment = false
+        private var lineComment = false
+        private var last = '\u0000'
+
+        fun inCode(): Boolean = quote == '\u0000' && !blockComment && !lineComment
+
+        fun feed(text: CharSequence, code: (Char) -> kotlin.Unit) {
+            var i = 0
+            while (i < text.length) {
+                val c = text[i]
+                val next = if (i + 1 < text.length) text[i + 1] else '\u0000'
+                when {
+                    lineComment -> if (c == '\n') lineComment = false
+                    blockComment -> if (last == '*' && c == '/') blockComment = false
+                    quote != '\u0000' -> when {
+                        c == '\\' -> i++
+                        c == quote -> quote = '\u0000'
+                        c == '\n' && quote != '`' -> quote = '\u0000'
+                    }
+                    c == '/' && next == '/' -> lineComment = true
+                    c == '/' && next == '*' -> {
+                        blockComment = true
+                        i++
+                    }
+                    c == '\'' || c == '"' || c == '`' -> quote = c
+                    else -> code(c)
+                }
+                last = c
+                i++
+            }
+        }
     }
 
     /**
