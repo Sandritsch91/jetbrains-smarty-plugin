@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-02
+
 ### Added
 
 - Completion after `$smarty.capture.`, `$smarty.foreach.` and `$smarty.section.` (the names given to those tags in the template and its layouts), `$smarty.foreach.name.` / `$smarty.section.name.` (the loop properties), `$smarty.block.`, `$smarty.config.` (the loaded config variables) and `$smarty.server.`
@@ -54,7 +56,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.1...v0.1.2
