@@ -52,6 +52,8 @@ dependencies {
         val phpBundled = localPath == null && providers.gradleProperty("platformType").get() == "PS"
         if (phpBundled) bundledPlugin("com.jetbrains.php") else compatiblePlugin("com.jetbrains.php")
         testFramework(TestFrameworkType.Platform)
+        // pinned: without a version, signPlugin looks up the latest one at release time, which can fail
+        zipSigner("0.1.45")
     }
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.opentest4j:opentest4j:1.3.0")
