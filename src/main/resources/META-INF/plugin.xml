@@ -12,6 +12,8 @@
       <li>Completion of tags, closing tags, attributes, modifiers, variables, <code>$smarty</code> properties and <code>{#config#}</code> variables</li>
       <li>Formatting: Smarty blocks indented with the HTML, spacing inside tags; <code>{registerJs}</code> / <code>{registerCss}</code> code formatted as JavaScript / CSS</li>
       <li>Errors for unclosed blocks and misplaced <code>{else}</code> tags, with quick fixes, and for syntax errors inside tags: commas in arguments, brackets, missing operands, broken modifiers, trailing commas in arrays before Smarty 5.5; and for misused built-in tags: branches after <code>{else}</code>, <code>{break}</code> outside of a loop, missing required attributes, broken loop headers, closing tags with arguments, assignments to something other than a variable</li>
+      <li>Warnings for attributes a built-in tag doesn't take, <code>{php}</code> (removed in Smarty 4), functions and
+        blocks defined twice, and output outside of <code>{block}</code>s in a child template, which Smarty discards</li>
       <li>Live templates, folding, brace and tag-pair matching, auto-closing of block tags, <code>{* TODO *}</code> in the TODO window</li>
       <li>Rename of template variables, also where PHP passes them in</li>
       <li>Custom delimiters (<code>{{ }}</code>, <code>&lt;!--{ }--&gt;</code>) per project</li>
@@ -57,6 +59,21 @@
         <localInspection language="SmartyTpl" shortName="SmartyUnknownName" displayName="Unknown tag or modifier"
                          groupName="Smarty" enabledByDefault="false" level="WARNING"
                          implementationClass="com.smartyplugin.editor.SmartyUnknownNameInspection"/>
+        <localInspection language="SmartyTpl" shortName="SmartyUnknownAttribute"
+                         displayName="Unknown attribute of a built-in tag"
+                         groupName="Smarty" enabledByDefault="true" level="WARNING"
+                         implementationClass="com.smartyplugin.editor.SmartyUnknownAttributeInspection"/>
+        <localInspection language="SmartyTpl" shortName="SmartyRemovedTag" displayName="Tag removed in Smarty 4"
+                         groupName="Smarty" enabledByDefault="true" level="WARNING"
+                         implementationClass="com.smartyplugin.editor.SmartyRemovedTagInspection"/>
+        <localInspection language="SmartyTpl" shortName="SmartyDuplicateDefinition"
+                         displayName="Function or block defined twice"
+                         groupName="Smarty" enabledByDefault="true" level="WARNING"
+                         implementationClass="com.smartyplugin.editor.SmartyDuplicateDefinitionInspection"/>
+        <localInspection language="SmartyTpl" shortName="SmartyIgnoredContent"
+                         displayName="Output outside of blocks in a child template"
+                         groupName="Smarty" enabledByDefault="true" level="WARNING"
+                         implementationClass="com.smartyplugin.editor.SmartyIgnoredContentInspection"/>
         <highlightUsagesHandlerFactory implementation="com.smartyplugin.editor.SmartyVariableHighlightUsagesFactory"/>
         <documentationProvider implementation="com.smartyplugin.editor.SmartyDocumentationProvider"/>
         <multiHostInjector implementation="com.smartyplugin.editor.SmartyCodeBlockInjector"/>

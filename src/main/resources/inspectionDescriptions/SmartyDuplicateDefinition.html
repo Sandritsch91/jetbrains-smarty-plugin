@@ -1,0 +1,11 @@
+<html>
+<body>
+Reports a name defined twice in one template:
+<ul>
+  <li><code>{function name="menu"}</code>: Smarty uses the first definition and ignores the others.</li>
+  <li><code>{block name="content"}</code> in a child template (one with <code>{extends}</code>): only one of the
+    blocks is output. In a layout, two blocks of the same name are both output, so they are not reported there.</li>
+</ul>
+Names built from variables (<code>{block "box-$id"}</code>) are not checked.
+</body>
+</html>

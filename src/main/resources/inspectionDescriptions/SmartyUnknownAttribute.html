@@ -1,0 +1,12 @@
+<html>
+<body>
+Reports attributes that a built-in tag does not take, such as <code>{foreach from=$list itme=row}</code>.
+Smarty's compiler rejects them with "unexpected 'itme' attribute".
+<p>Checked are <code>{assign}</code>, <code>{append}</code>, <code>{block}</code>, <code>{break}</code>,
+<code>{capture}</code>, <code>{config_load}</code>, <code>{continue}</code>, <code>{eval}</code>,
+<code>{extends}</code>, <code>{foreach}</code> and <code>{section}</code>. Tags that pass any attribute on are not
+checked: <code>{include}</code> (to the included template), <code>{function}</code> and <code>{call}</code>
+(as parameters), and plugin functions like <code>{html_options}</code>.</p>
+<p>In Smarty 5, <code>{config_load}</code> takes only <code>file</code> and <code>section</code>.</p>
+</body>
+</html>

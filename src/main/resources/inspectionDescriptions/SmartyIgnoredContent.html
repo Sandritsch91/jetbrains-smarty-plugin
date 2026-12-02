@@ -1,0 +1,9 @@
+<html>
+<body>
+Reports output outside of <code>{block}</code>s in a child template (one with <code>{extends}</code>).
+Smarty outputs only the blocks of a child template: it runs the code outside of them, but discards what it prints.
+<p>Reported are text and tags that only print a value, like <code>{$title}</code>, also inside <code>{if}</code> or
+<code>{foreach}</code>. Assignments (<code>{$x = 1}</code>, <code>{assign}</code>) and calls
+(<code>{$this-&gt;registerJsFile(...)}</code>) are not reported: they may be there for what they do.</p>
+</body>
+</html>

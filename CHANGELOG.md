@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Warnings (inspections in *Settings, Editor, Inspections, Smarty*, each can be turned off): attributes that a built-in tag doesn't take (`{foreach from=$a itme=x}`; `{config_load scope=...}` in Smarty 5), `{php}` and `{include_php}` (removed in Smarty 4), a `{function}` defined twice in a template, a `{block}` defined twice in a child template, and text or printed values outside of `{block}`s in a child template, which Smarty does not output
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

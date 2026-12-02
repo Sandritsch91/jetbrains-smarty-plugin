@@ -331,12 +331,12 @@ internal class SmartyTagCheck(private val holder: AnnotationHolder, private val 
         holder.newAnnotation(HighlightSeverity.ERROR, message).range(range).create()
     }
 
-    private companion object {
+    internal companion object {
         val LAST_BRANCHES = setOf("else", "foreachelse", "forelse", "sectionelse")
         val LOOPS = setOf("foreach", "for", "while", "section")
 
         /** From the compiler classes of Smarty 4 and 5 ($required_attributes, $shorttag_order, $option_flags). */
-        val SPECS = mapOf(
+        private val SPECS = mapOf(
             "include" to Spec(listOf("file"), listOf("file"), setOf("nocache", "inline", "caching")),
             "extends" to Spec(listOf("file"), listOf("file")),
             "assign" to Spec(listOf("var", "value"), listOf("var", "value"), setOf("nocache", "noscope")),
