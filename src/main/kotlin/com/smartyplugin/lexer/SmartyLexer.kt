@@ -365,11 +365,8 @@ class SmartyLexer @JvmOverloads constructor(delimiters: SmartyDelimiters = Smart
         return -1
     }
 
-    private fun startsEmbeddedTag(q: Int): Boolean {
-        if (q >= bufferEnd) return false
-        val ch = charAt(q)
-        return ch == '$' || ch == '/' || ch == '#' || Character.isLetter(ch)
-    }
+    /** Like Smarty (auto_literal): a left delimiter not followed by whitespace starts a tag, also `{"text"|t}`. */
+    private fun startsEmbeddedTag(q: Int): Boolean = q < bufferEnd && !Character.isWhitespace(charAt(q))
 
     private fun scanUnterminatedString(p: Int, quote: Char): Int {
         var q = p + 1

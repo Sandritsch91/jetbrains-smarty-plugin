@@ -19,7 +19,10 @@ import com.smartyplugin.parser.SmartyElementTypes.PRINT_TAG
 import com.smartyplugin.parser.SmartyElementTypes.TAG
 import com.smartyplugin.psi.SmartyPsiUtil
 
-/** Reports structural errors (unclosed blocks, stray closing tags, misplaced {else}-like tags) and syntax errors inside tags ([SmartySyntaxCheck]). */
+/**
+ * Reports structural errors (unclosed blocks, stray closing tags, misplaced {else}-like tags), syntax errors inside
+ * tags ([SmartySyntaxCheck]) and errors in the use of built-in tags ([SmartyTagCheck]).
+ */
 class SmartyAnnotator : Annotator {
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
         val node = element.node ?: return
@@ -61,6 +64,10 @@ class SmartyAnnotator : Annotator {
         if (type === OPEN_TAG || type === TAG || type === MIDDLE_TAG) checkRequiresArguments(node, holder)
         if (type === OPEN_TAG || type === TAG || type === MIDDLE_TAG || type === PRINT_TAG) {
             SmartySyntaxCheck(holder) { SmartyVersion.of(element.project) }.check(node)
+        }
+        if (type === BLOCK) SmartyTagCheck(holder, d(element)).checkBlock(node)
+        if (type === OPEN_TAG || type === TAG || type === PRINT_TAG || type === CLOSE_TAG) {
+            SmartyTagCheck(holder, d(element)).checkTag(node)
         }
     }
 

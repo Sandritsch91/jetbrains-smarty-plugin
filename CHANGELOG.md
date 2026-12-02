@@ -6,6 +6,11 @@
 
 - Syntax errors inside tags: trailing, leading or doubled commas in arguments (`foo($a,)`), unclosed or mismatched brackets, operators without an operand (`{$a +}`, `{if $a &&}`), values without a comma between them (`[1 2]`), broken modifiers (`{$a|}`, `{$a|escape:}`)
 - Trailing commas in arrays are reported for Smarty before 5.5; the version is read from `composer.lock` or set in *Settings, Languages & Frameworks, Smarty*
+- Errors in the use of built-in tags, as Smarty 4 and 5 report them: branches after `{else}` (`{elseif}` after `{else}`, a second `{foreachelse}`), `{break}` / `{continue}` outside of a loop or with more levels than loops, missing required attributes (`{include}` without `file`, `{assign}` without `var` or `value`, `{section}` without `loop`, ...), values without a name beyond the ones a tag takes, broken loop headers (`{foreach $a as}`, `{for $i = 0}`, `{for $i = 0 to}`), a closing tag with arguments (`{/if $a}`), and assigning to something other than a variable (`{$obj->prop = 1}`)
+
+### Fixed
+
+- A tag in a double-quoted string that starts with a quote (`"{"Name"|t:"app"}"`) no longer ends the string early
 
 ## [0.1.2] - 2026-11-25
 

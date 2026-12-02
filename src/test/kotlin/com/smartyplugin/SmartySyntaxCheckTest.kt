@@ -109,6 +109,7 @@ class SmartySyntaxCheckTest : BasePlatformTestCase() {
             {$form->field($model, 'token', ['options' => ['class' => ['col-12', 'col-lg-6']]])->textInput()}
             {$path = {path route="excel"}|cat:'?'|cat:http_build_query($app->request->get())}
             {'{attribute} cannot be blank.'|t:"yii":['attribute' => $model->getAttributeLabel('label')]}
+            {Html::input('text', 'name', '', ['placeholder' => "{"Your name"|t:"app"}", 'title' => "{'Title'|t:'app'}"])}
             """.trimIndent()
         assertEquals(emptyList<String>(), errors(text))
     }
