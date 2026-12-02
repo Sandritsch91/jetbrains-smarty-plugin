@@ -26,10 +26,14 @@ import com.smartyplugin.lexer.SmartyTokenTypes.ATTR_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.DOT
 import com.smartyplugin.lexer.SmartyTokenTypes.IDENTIFIER
 import com.smartyplugin.lexer.SmartyTokenTypes.MODIFIER_NAME
+import com.smartyplugin.lexer.SmartyTokenTypes.RDELIM
 import com.smartyplugin.lexer.SmartyTokenTypes.SLASH
 import com.smartyplugin.lexer.SmartyTokenTypes.TAG_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.VARIABLE
+import com.smartyplugin.lexer.SmartyTokenTypes.WHITE_SPACE
 import com.smartyplugin.parser.SmartyElementTypes.ATTRIBUTE
+import com.smartyplugin.parser.SmartyElementTypes.STRING_LITERAL
+import com.smartyplugin.parser.SmartyElementTypes.OPEN_TAG
 import com.smartyplugin.psi.SmartyConfigVars
 import com.smartyplugin.psi.SmartyInheritance
 import com.smartyplugin.psi.SmartyPsiUtil
@@ -80,13 +84,9 @@ class SmartyCompletionContributor : CompletionContributor() {
             type === IDENTIFIER || type === ATTR_NAME -> {
                 val prev = PsiTreeUtil.prevLeaf(position)
                 if (SmartyPsiUtil.isType(prev, DOT)) {
-                    val owner = PsiTreeUtil.prevLeaf(prev!!)
-                    if (owner != null && owner.text == SMARTY) {
-                        for (p in SmartyTags.SMARTY_VARIABLE_PROPERTIES) {
-                            rs.addElement(LookupElementBuilder.create(p).withTypeText(SMARTY, true))
-                        }
-                        rs.stopHere()
-                    }
+                    val path = smartyPath(prev!!) ?: return
+                    completeSmartyProperties(parameters.originalFile, path, rs)
+                    rs.stopHere()
                     return
                 }
                 if (SmartyPsiUtil.isType(prev, AT)) {
@@ -148,6 +148,112 @@ class SmartyCompletionContributor : CompletionContributor() {
         const val DUMMY = "IntellijIdeaRulezzz"
         val NAME_ATTRIBUTES_DEFINING_VARIABLES = setOf("var", "item", "key", "assign")
         val IDENTIFIER_PATTERN = Regex("[A-Za-z_][A-Za-z0-9_]*")
+        val NAMED_TAGS = setOf("capture", "foreach", "section")
+        val FOREACH_PROPERTIES = listOf("index", "iteration", "first", "last", "show", "total")
+        val SECTION_PROPERTIES = listOf(
+            "index", "index_prev", "index_next", "iteration", "first", "last", "rownum", "loop", "show", "total",
+        )
+        val SERVER_KEYS = listOf(
+            "HTTP_HOST", "HTTP_REFERER", "HTTP_USER_AGENT", "HTTP_ACCEPT_LANGUAGE", "HTTPS", "REQUEST_URI",
+            "REQUEST_METHOD", "QUERY_STRING", "SCRIPT_NAME", "PHP_SELF", "SERVER_NAME", "SERVER_PORT", "REMOTE_ADDR",
+            "DOCUMENT_ROOT", "REQUEST_TIME",
+        )
+
+        /**
+         * The names between `$smarty` and [dot]: empty for `$smarty.|`, ["capture"] for `$smarty.capture.|`,
+         * ["foreach", "rows"] for `$smarty.foreach.rows.|`; null when the expression doesn't start with `$smarty`.
+         */
+        fun smartyPath(dot: PsiElement): List<String>? {
+            val names = ArrayList<String>()
+            var leaf = PsiTreeUtil.prevLeaf(dot)
+            while (leaf != null && names.size < 3) {
+                if (SmartyPsiUtil.isType(leaf, VARIABLE)) return if (leaf.text == SMARTY) names.reversed() else null
+                if (!IDENTIFIER_PATTERN.matches(leaf.text)) return null
+                names.add(leaf.text)
+                val before = PsiTreeUtil.prevLeaf(leaf)
+                if (!SmartyPsiUtil.isType(before, DOT)) return null
+                leaf = PsiTreeUtil.prevLeaf(before!!)
+            }
+            return null
+        }
+
+        /** `$smarty.|`, `$smarty.capture.|` (the captures), `$smarty.foreach.|`, `$smarty.foreach.rows.|` ... */
+        fun completeSmartyProperties(file: PsiFile, path: List<String>, rs: CompletionResultSet) {
+            fun add(names: Collection<String>, type: String) {
+                for (n in names) rs.addElement(LookupElementBuilder.create(n).withTypeText(type, true))
+            }
+            when {
+                path.isEmpty() -> add(SmartyTags.SMARTY_VARIABLE_PROPERTIES, SMARTY)
+                path.size == 1 && path[0] in NAMED_TAGS -> add(definedNames(file, path[0]), "{${path[0]}}")
+                path.size == 1 && path[0] == "block" -> add(listOf("child", "parent"), "{block}")
+                path.size == 1 && path[0] == "config" ->
+                    add(SmartyConfigVars.available(file).map { it.name }.toSet(), "config variable")
+                path.size == 1 && path[0] == "server" -> add(SERVER_KEYS, "\$_SERVER")
+                path.size == 2 && path[0] == "foreach" -> add(FOREACH_PROPERTIES, "{foreach} property")
+                path.size == 2 && path[0] == "section" -> add(SECTION_PROPERTIES, "{section} property")
+            }
+        }
+
+        /**
+         * The names given to `{capture}`, `{foreach}` or `{section}` in the template and its layouts. A `{capture}`
+         * without a name stores its content as "default".
+         */
+        fun definedNames(file: PsiFile, tagName: String): Set<String> {
+            val names = LinkedHashSet<String>()
+            val smarty = SmartyPsiUtil.smartyFile(file) ?: return names
+            for (f in listOf(smarty) + SmartyInheritance.parents(smarty)) {
+                val root = SmartyPsiUtil.smartyFile(f) ?: continue
+                PsiTreeUtil.processElements(root) { e ->
+                    val node = e.node
+                    // the opening tag only: {/capture} has no name either
+                    if (node != null && node.elementType === OPEN_TAG && SmartyPsiUtil.tagName(node) == tagName) {
+                        val name = nameOf(node, tagName)
+                        if (name != null) names.add(name) else if (tagName == "capture" && unnamed(node)) names.add("default")
+                    }
+                    true
+                }
+            }
+            names.remove("")
+            names.removeIf { !IDENTIFIER_PATTERN.matches(it) }
+            return names
+        }
+
+        /** No `name=` and no value without a name: `{capture}`, `{capture assign=x}`; not `{capture name=$n}`. */
+        private fun unnamed(tag: ASTNode): Boolean {
+            var c = SmartyPsiUtil.tagNameNode(tag)?.treeNext
+            var first = true
+            while (c != null) {
+                val type = c.elementType
+                if (type === ATTRIBUTE) {
+                    if (SmartyPsiUtil.attributeName(c) == "name") return false
+                    first = false
+                } else if (type !== WHITE_SPACE && type !== RDELIM) {
+                    if (first) return false
+                }
+                c = c.treeNext
+            }
+            return true
+        }
+
+        /** `name=x` / `name="x"`, or for `{capture}` and `{section}` the first value without a name: `{capture "x"}`. */
+        private fun nameOf(tag: ASTNode, tagName: String): String? {
+            var c = SmartyPsiUtil.tagNameNode(tag)?.treeNext
+            var first = true
+            while (c != null) {
+                val type = c.elementType
+                if (type === ATTRIBUTE) {
+                    if (SmartyPsiUtil.attributeName(c) == "name") return SmartyPsiUtil.attributeValue(c)
+                    first = false
+                } else if (type === STRING_LITERAL || type === IDENTIFIER) {
+                    if (first && tagName != "foreach") return SmartyPsiUtil.unquote(c.text)
+                    first = false
+                } else if (type !== WHITE_SPACE) {
+                    first = false
+                }
+                c = c.treeNext
+            }
+            return null
+        }
 
         fun completeConfigVars(parameters: CompletionParameters, position: PsiElement, result: CompletionResultSet) {
             val start = position.textRange.startOffset + if (position.text.startsWith("#")) 1 else 0

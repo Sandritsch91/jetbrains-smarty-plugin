@@ -245,6 +245,38 @@ class SmartyEditingTest : BasePlatformTestCase() {
         assertTrue(items.contains("capture"))
     }
 
+    private fun completionAt(text: String): List<String> {
+        myFixture.configureByText("names.tpl", text)
+        myFixture.completeBasic()
+        return myFixture.lookupElementStrings.orEmpty().sorted()
+    }
+
+    fun testSmartyPropertyNames() {
+        val tags = $$"""
+            {capture name="content"}x{/capture}{capture 'footer'}y{/capture}{capture assign=z}z{/capture}
+            {foreach $list as $row name=rows}{/foreach}{foreach from=$a item=b name='cells'}{/foreach}
+            {section name=i loop=$list}{/section}{section 'j' $list}{/section}
+            """.trimIndent()
+        assertEquals(listOf("content", "default", "footer"), completionAt(tags + "{\$smarty.capture.<caret>}"))
+        assertEquals(listOf("cells", "rows"), completionAt(tags + "{\$smarty.foreach.<caret>}"))
+        assertEquals(listOf("i", "j"), completionAt(tags + "{\$smarty.section.<caret>}"))
+        assertTrue(completionAt(tags + "{\$smarty.foreach.rows.<caret>}").containsAll(listOf("first", "iteration", "last")))
+        assertTrue(completionAt(tags + "{\$smarty.section.i.<caret>}").containsAll(listOf("index_next", "rownum")))
+        assertEquals(listOf("child", "parent"), completionAt("{block name=a}{\$smarty.block.<caret>}{/block}"))
+        assertTrue(completionAt("{\$smarty.server.<caret>}").contains("REQUEST_URI"))
+        assertEquals(emptyList<String>(), completionAt("{\$other.capture.<caret>}"))
+        // closing tags and a name from a variable don't make a "default" capture
+        assertEquals(
+            listOf("a", "b"),
+            completionAt("{capture name=\"a\"}\n{/capture}{capture 'b'}{/capture}{capture name=\$n}{/capture}{\$smarty.capture.<caret>}"),
+        )
+    }
+
+    fun testSmartyConfigNames() {
+        myFixture.addFileToProject("site.conf", "title = Home\n[footer]\ncopyright = 2026\n")
+        assertTrue(completionAt("{config_load 'site.conf' 'footer'}{\$smarty.config.<caret>}").contains("title"))
+    }
+
     // ------------------------------------------------------------ typing
 
     fun testClosingBraceInsertsEndTag() {

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Completion after `$smarty.capture.`, `$smarty.foreach.` and `$smarty.section.` (the names given to those tags in the template and its layouts), `$smarty.foreach.name.` / `$smarty.section.name.` (the loop properties), `$smarty.block.`, `$smarty.config.` (the loaded config variables) and `$smarty.server.`
+
 ## [0.2.1] - 2026-12-02
 
 ### Added
