@@ -63,6 +63,14 @@ class SmartyPhpCompletionContributor : CompletionContributor() {
         }
         val name = SmartyPsiUtil.isType(position, IDENTIFIER) || SmartyPsiUtil.isType(position, ATTR_NAME)
         if (!name) return
+        // {$smarty.const.APP_|}: PHP constants (the core contributor completes the other $smarty.x. paths)
+        if (SmartyPsiUtil.smartyConstantName(position) != null) {
+            val inToken = parameters.offset - position.textRange.startOffset
+            val constants = result.withPrefixMatcher(position.text.substring(0, maxOf(0, minOf(inToken, position.textLength))))
+            SmartyPhpConstants.complete(position.project, constants)
+            constants.stopHere()
+            return
+        }
         val separator = SmartyPhpTypes.prevSignificant(position) ?: return
 
         val caretInToken = parameters.offset - position.textRange.startOffset

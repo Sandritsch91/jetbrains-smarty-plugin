@@ -65,6 +65,7 @@ class SmartyPhpGotoDeclarationHandler : GotoDeclarationHandler {
                 return SmartyPhpClasses.resolveUsed(token) // {Select2 ...}, {ActiveForm}...{/ActiveForm}
             }
             if (SmartyPsiUtil.isType(token, ATTR_NAME)) return widgetPropertyTargets(token)
+            SmartyPsiUtil.smartyConstantName(token)?.let { return SmartyPhpConstants.resolve(token.project, it) }
             if (!SmartyPsiUtil.isType(token, IDENTIFIER)) return emptyList()
             val separator = SmartyPhpTypes.prevSignificant(token) ?: return emptyList()
             val call = next != null && SmartyPsiUtil.isType(next, LPAREN)

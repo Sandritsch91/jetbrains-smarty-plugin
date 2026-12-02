@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- `$smarty.const.` completes the PHP constants of the global namespace (`define()`, `const`), the project's own first; Ctrl+Click and hover documentation on the name. Needs the PHP plugin (bundled in PhpStorm)
+
 ## [0.2.2] - 2026-12-02
 
 ### Added

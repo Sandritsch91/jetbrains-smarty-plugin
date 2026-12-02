@@ -84,7 +84,7 @@ class SmartyCompletionContributor : CompletionContributor() {
             type === IDENTIFIER || type === ATTR_NAME -> {
                 val prev = PsiTreeUtil.prevLeaf(position)
                 if (SmartyPsiUtil.isType(prev, DOT)) {
-                    val path = smartyPath(prev!!) ?: return
+                    val path = SmartyPsiUtil.smartyPath(prev!!) ?: return
                     completeSmartyProperties(parameters.originalFile, path, rs)
                     rs.stopHere()
                     return
@@ -158,24 +158,6 @@ class SmartyCompletionContributor : CompletionContributor() {
             "REQUEST_METHOD", "QUERY_STRING", "SCRIPT_NAME", "PHP_SELF", "SERVER_NAME", "SERVER_PORT", "REMOTE_ADDR",
             "DOCUMENT_ROOT", "REQUEST_TIME",
         )
-
-        /**
-         * The names between `$smarty` and [dot]: empty for `$smarty.|`, ["capture"] for `$smarty.capture.|`,
-         * ["foreach", "rows"] for `$smarty.foreach.rows.|`; null when the expression doesn't start with `$smarty`.
-         */
-        fun smartyPath(dot: PsiElement): List<String>? {
-            val names = ArrayList<String>()
-            var leaf = PsiTreeUtil.prevLeaf(dot)
-            while (leaf != null && names.size < 3) {
-                if (SmartyPsiUtil.isType(leaf, VARIABLE)) return if (leaf.text == SMARTY) names.reversed() else null
-                if (!IDENTIFIER_PATTERN.matches(leaf.text)) return null
-                names.add(leaf.text)
-                val before = PsiTreeUtil.prevLeaf(leaf)
-                if (!SmartyPsiUtil.isType(before, DOT)) return null
-                leaf = PsiTreeUtil.prevLeaf(before!!)
-            }
-            return null
-        }
 
         /** `$smarty.|`, `$smarty.capture.|` (the captures), `$smarty.foreach.|`, `$smarty.foreach.rows.|` ... */
         fun completeSmartyProperties(file: PsiFile, path: List<String>, rs: CompletionResultSet) {

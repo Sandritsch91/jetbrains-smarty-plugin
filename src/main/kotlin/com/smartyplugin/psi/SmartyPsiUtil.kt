@@ -12,6 +12,7 @@ import com.smartyplugin.lexer.SmartyTokenTypes.ATTR_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.COMMENT
 import com.smartyplugin.lexer.SmartyTokenTypes.CONFIG_VAR
 import com.smartyplugin.lexer.SmartyTokenTypes.CONSTANT
+import com.smartyplugin.lexer.SmartyTokenTypes.DOT
 import com.smartyplugin.lexer.SmartyTokenTypes.IDENTIFIER
 import com.smartyplugin.lexer.SmartyTokenTypes.LBRACKET
 import com.smartyplugin.lexer.SmartyTokenTypes.LDELIM
@@ -193,6 +194,35 @@ object SmartyPsiUtil {
             leaf = PsiTreeUtil.prevLeaf(leaf)
         }
         return depth <= 0
+    }
+
+    private val NAME = Regex("[A-Za-z_][A-Za-z0-9_]*")
+
+    /**
+     * The names between `$smarty` and [dot]: empty for `$smarty.|`, ["capture"] for `$smarty.capture.|`,
+     * ["foreach", "rows"] for `$smarty.foreach.rows.|`; null when the expression doesn't start with `$smarty`.
+     */
+    @JvmStatic
+    fun smartyPath(dot: PsiElement): List<String>? {
+        val names = ArrayList<String>()
+        var leaf = PsiTreeUtil.prevLeaf(dot)
+        while (leaf != null && names.size < 3) {
+            if (isType(leaf, VARIABLE)) return if (leaf.text == "\$smarty") names.reversed() else null
+            if (!NAME.matches(leaf.text)) return null
+            names.add(leaf.text)
+            val before = PsiTreeUtil.prevLeaf(leaf)
+            if (!isType(before, DOT)) return null
+            leaf = PsiTreeUtil.prevLeaf(before!!)
+        }
+        return null
+    }
+
+    /** The name in `$smarty.const.NAME` when [element] is that name. */
+    @JvmStatic
+    fun smartyConstantName(element: PsiElement): String? {
+        val dot = PsiTreeUtil.prevLeaf(element) ?: return null
+        if (!isType(dot, DOT) || smartyPath(dot) != listOf("const")) return null
+        return element.text.takeIf { NAME.matches(it) }
     }
 
     /** Smarty leaf at the given offset, even when the caret is in the template data (HTML) part. */

@@ -955,4 +955,17 @@ class SmartyPhpTest : BasePlatformTestCase() {
         assertInstanceOf(method, Method::class.java)
         assertEquals("getFullName", (method as Method).name)
     }
+
+    fun testSmartyConstants() {
+        myFixture.addFileToProject("config/constants.php", "<?php\ndefine('APP_VERSION', '1.2');\nconst APP_NAME = 'Shop';\n")
+        myFixture.addFileToProject("src/Limits.php", "<?php\nnamespace App;\nconst APP_HIDDEN = 1;\n")
+        configureTemplate("views/site/index.tpl", "{\$smarty.const.APP_<caret>}")
+        myFixture.completeBasic()
+        assertEquals(listOf("APP_NAME", "APP_VERSION"), lookupStrings().sorted())
+
+        configureTemplate("views/site/about.tpl", "{\$smarty.const.APP_VER<caret>SION}")
+        val target = GotoDeclarationAction.findTargetElement(project, myFixture.editor, myFixture.caretOffset)
+        assertInstanceOf(target, com.jetbrains.php.lang.psi.elements.Constant::class.java)
+        assertEquals("APP_VERSION", (target as com.jetbrains.php.lang.psi.elements.Constant).name)
+    }
 }
