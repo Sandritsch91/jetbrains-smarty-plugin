@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 
 - Syntax errors inside tags: trailing, leading or doubled commas in arguments (`foo($a,)`), unclosed or mismatched brackets, operators without an operand (`{$a +}`, `{if $a &&}`), values without a comma between them (`[1 2]`), broken modifiers (`{$a|}`, `{$a|escape:}`)
@@ -42,7 +44,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/commits/v0.1.0
