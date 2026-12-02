@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-02
+
 ### Added
 
 - Warnings (inspections in *Settings, Editor, Inspections, Smarty*, each can be turned off): attributes that a built-in tag doesn't take (`{foreach from=$a itme=x}`; `{config_load scope=...}` in Smarty 5), `{php}` and `{include_php}` (removed in Smarty 4), a `{function}` defined twice in a template, a `{block}` defined twice in a child template, and text or printed values outside of `{block}`s in a child template, which Smarty does not output
@@ -48,7 +50,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.1.0...v0.1.1
