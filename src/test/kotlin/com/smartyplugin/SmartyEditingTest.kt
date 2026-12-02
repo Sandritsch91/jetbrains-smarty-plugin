@@ -272,6 +272,28 @@ class SmartyEditingTest : BasePlatformTestCase() {
         )
     }
 
+    private fun gotoTarget(text: String, at: String): String? {
+        myFixture.configureByText("goto.tpl", text)
+        val offset = text.indexOf(at) + 1
+        val target = com.intellij.codeInsight.navigation.actions.GotoDeclarationAction
+            .findTargetElement(project, myFixture.editor, offset) ?: return null
+        return "${target.text} at ${target.textRange.startOffset}"
+    }
+
+    fun testGotoSmartyPropertyNames() {
+        val text = $$"""
+            {capture name="content"}x{/capture}{capture}y{/capture}
+            {foreach $list as $row name=rows}{$smarty.foreach.rows.index}{/foreach}
+            {section 'i' $list}{$smarty.section.i.rownum}{/section}
+            {$smarty.capture.content}{$smarty.capture.default}{$smarty.capture.missing}
+            """.trimIndent()
+        assertEquals("\"content\" at ${text.indexOf("\"content\"")}", gotoTarget(text, "content}"))
+        assertEquals("capture at ${text.indexOf("{capture}") + 1}", gotoTarget(text, "default}"))
+        assertEquals("rows at ${text.indexOf("rows}")}", gotoTarget(text, "rows.index"))
+        assertEquals("'i' at ${text.indexOf("'i'")}", gotoTarget(text, ".i.rownum"))
+        assertNull(gotoTarget(text, "missing}"))
+    }
+
     fun testSmartyConfigNames() {
         myFixture.addFileToProject("site.conf", "title = Home\n[footer]\ncopyright = 2026\n")
         assertTrue(completionAt("{config_load 'site.conf' 'footer'}{\$smarty.config.<caret>}").contains("title"))

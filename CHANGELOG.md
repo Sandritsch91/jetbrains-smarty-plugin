@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Ctrl+Click on the name in `$smarty.capture.content`, `$smarty.foreach.rows.index` or `$smarty.section.i.rownum` goes to the `{capture}`, `{foreach}` or `{section}` of that name (`default`: the `{capture}` without a name)
+
 ## [0.2.3] - 2026-12-02
 
 ### Added

@@ -8,6 +8,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.smartyplugin.lang.SmartyFileViewProvider
 import com.smartyplugin.lang.SmartyPlugins
 import com.smartyplugin.lang.SmartyVariableProvider
+import com.smartyplugin.lexer.SmartyTokenTypes.DOT
 import com.smartyplugin.lexer.SmartyTokenTypes.KEYWORD
 import com.smartyplugin.lexer.SmartyTokenTypes.MODIFIER_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.TAG_NAME
@@ -16,9 +17,13 @@ import com.smartyplugin.parser.SmartyElementTypes.ATTRIBUTE
 import com.smartyplugin.parser.SmartyElementTypes.OPEN_TAG
 import com.smartyplugin.psi.SmartyConfigVars
 import com.smartyplugin.psi.SmartyInheritance
+import com.smartyplugin.psi.SmartyNamedTags
 import com.smartyplugin.psi.SmartyPsiUtil
 
-/** Ctrl+Click on `$name` goes to where the template receives it (e.g. the PHP render call). */
+/**
+ * Ctrl+Click on `$name` goes to where the template receives it (e.g. the PHP render call); on the name in
+ * `$smarty.capture.content` to the `{capture}` of that name.
+ */
 class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
     override fun getGotoDeclarationTargets(source: PsiElement?, offset: Int, editor: Editor?): Array<PsiElement>? {
         if (source == null) return null
@@ -41,6 +46,8 @@ class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
             val targets = SmartyConfigVars.available(file).filter { it.name == configName }.map { it.target }
             return if (targets.isEmpty()) null else targets.toTypedArray()
         }
+        // content in $smarty.capture.content, rows in $smarty.foreach.rows.index: the {capture} / {foreach} of that name
+        namedTagTargets(token)?.let { return it }
         if (!SmartyPsiUtil.isType(token, VARIABLE)) return null
         val name = token.text.substring(1)
         val local = templateDefinition(token, name)
@@ -51,6 +58,16 @@ class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
 
     private companion object {
         val DEFINING_ATTRIBUTES = setOf("assign", "var", "item", "key")
+
+        /** The name in `$smarty.capture.name` / `$smarty.foreach.name` / `$smarty.section.name`: where it is given. */
+        fun namedTagTargets(token: PsiElement): Array<PsiElement>? {
+            val dot = PsiTreeUtil.prevLeaf(token) ?: return null
+            if (!SmartyPsiUtil.isType(dot, DOT)) return null
+            val tagName = SmartyPsiUtil.smartyPath(dot)?.singleOrNull() ?: return null
+            if (tagName !in SmartyNamedTags.TAGS) return null
+            val targets = SmartyNamedTags.definitions(token.containingFile, tagName).filter { it.name == token.text }
+            return if (targets.isEmpty()) null else targets.map { it.target }.toTypedArray()
+        }
 
         /**
          * The closest definition before the usage in the template itself: assign="form" of a block widget,
