@@ -11,7 +11,7 @@
       <li>Highlighting of Smarty tags, also inside double-quoted strings, on top of full HTML/CSS/JavaScript</li>
       <li>Completion of tags, closing tags, attributes, modifiers, variables, <code>$smarty</code> properties and <code>{#config#}</code> variables</li>
       <li>Formatting: Smarty blocks indented with the HTML, spacing inside tags; <code>{registerJs}</code> / <code>{registerCss}</code> code formatted as JavaScript / CSS</li>
-      <li>Errors for unclosed blocks and misplaced <code>{else}</code> tags, with quick fixes</li>
+      <li>Errors for unclosed blocks and misplaced <code>{else}</code> tags, with quick fixes, and for syntax errors inside tags: commas in arguments, brackets, missing operands, broken modifiers, trailing commas in arrays before Smarty 5.5</li>
       <li>Live templates, folding, brace and tag-pair matching, auto-closing of block tags, <code>{* TODO *}</code> in the TODO window</li>
       <li>Rename of template variables, also where PHP passes them in</li>
       <li>Custom delimiters (<code>{{ }}</code>, <code>&lt;!--{ }--&gt;</code>) per project</li>

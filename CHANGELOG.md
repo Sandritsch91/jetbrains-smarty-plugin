@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Syntax errors inside tags: trailing, leading or doubled commas in arguments (`foo($a,)`), unclosed or mismatched brackets, operators without an operand (`{$a +}`, `{if $a &&}`), values without a comma between them (`[1 2]`), broken modifiers (`{$a|}`, `{$a|escape:}`)
+- Trailing commas in arrays are reported for Smarty before 5.5; the version is read from `composer.lock` or set in *Settings, Languages & Frameworks, Smarty*
+
 ## [0.1.2] - 2026-11-25
 
 ### Fixed

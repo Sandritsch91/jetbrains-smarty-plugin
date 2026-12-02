@@ -9,15 +9,17 @@ import com.intellij.psi.PsiElement
 import com.intellij.psi.TokenType
 import com.smartyplugin.lang.SmartyDelimiters
 import com.smartyplugin.lang.SmartyTags
+import com.smartyplugin.lang.SmartyVersion
 import com.smartyplugin.lexer.SmartyTokenTypes
 import com.smartyplugin.parser.SmartyElementTypes.BLOCK
 import com.smartyplugin.parser.SmartyElementTypes.CLOSE_TAG
 import com.smartyplugin.parser.SmartyElementTypes.MIDDLE_TAG
 import com.smartyplugin.parser.SmartyElementTypes.OPEN_TAG
+import com.smartyplugin.parser.SmartyElementTypes.PRINT_TAG
 import com.smartyplugin.parser.SmartyElementTypes.TAG
 import com.smartyplugin.psi.SmartyPsiUtil
 
-/** Reports structural errors: unclosed blocks, stray closing tags and misplaced {else}-like tags. */
+/** Reports structural errors (unclosed blocks, stray closing tags, misplaced {else}-like tags) and syntax errors inside tags ([SmartySyntaxCheck]). */
 class SmartyAnnotator : Annotator {
     override fun annotate(element: PsiElement, holder: AnnotationHolder) {
         val node = element.node ?: return
@@ -55,8 +57,10 @@ class SmartyAnnotator : Annotator {
                     .range(node.textRange)
                     .create()
             }
-        } else if (type === OPEN_TAG || type === TAG || type === MIDDLE_TAG) {
-            checkRequiresArguments(node, holder)
+        }
+        if (type === OPEN_TAG || type === TAG || type === MIDDLE_TAG) checkRequiresArguments(node, holder)
+        if (type === OPEN_TAG || type === TAG || type === MIDDLE_TAG || type === PRINT_TAG) {
+            SmartySyntaxCheck(holder) { SmartyVersion.of(element.project) }.check(node)
         }
     }
 

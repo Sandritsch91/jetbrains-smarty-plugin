@@ -18,6 +18,10 @@ class SmartySettings : PersistentStateComponent<SmartySettings.State> {
 
         @JvmField
         var rightDelimiter: String? = SmartyDelimiters.DEFAULT.right
+
+        /** "4", "5.4", "5.5" ...; empty: detected from composer.lock */
+        @JvmField
+        var smartyVersion: String? = ""
     }
 
     private var state = State()
@@ -41,6 +45,16 @@ class SmartySettings : PersistentStateComponent<SmartySettings.State> {
         state.leftDelimiter = delimiters.left
         state.rightDelimiter = delimiters.right
         FileContentUtil.reparseOpenedFiles()
+    }
+
+    /** The version chosen in the settings, or null to detect it ([SmartyVersion.of]). */
+    fun smartyVersion(): SmartyVersion? = SmartyVersion.parse(state.smartyVersion)
+
+    /** Changes the version and re-runs the checks that depend on it. */
+    fun setSmartyVersion(version: SmartyVersion?) {
+        if (version == smartyVersion()) return
+        state.smartyVersion = version?.toString() ?: ""
+        FileContentUtil.reparseOpenedFiles() // re-checks the open files
     }
 
     companion object {
