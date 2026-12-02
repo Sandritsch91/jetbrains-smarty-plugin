@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-02
+
 ### Added
 
 - Ctrl+Click on the name in `$smarty.capture.content`, `$smarty.foreach.rows.index` or `$smarty.section.i.rownum` goes to the `{capture}`, `{foreach}` or `{section}` of that name (`default`: the `{capture}` without a name)
@@ -66,7 +68,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.2...v0.2.3
 [0.2.2]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.0...v0.2.1
