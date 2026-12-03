@@ -47,7 +47,7 @@ class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
             val targets = SmartyConfigVars.available(file).filter { it.name == configName }.map { it.target }
             return if (targets.isEmpty()) null else targets.toTypedArray()
         }
-        // content in $smarty.capture.content, rows in $smarty.foreach.rows.index: the {capture} / {foreach} of that name
+        // content in $smarty.capture.content, rows / index in $smarty.foreach.rows.index: the {capture} / {foreach} of that name
         namedTagTargets(token)?.let { return it }
         if (!SmartyPsiUtil.isType(token, VARIABLE)) return null
         val name = token.text.substring(1)
@@ -60,14 +60,30 @@ class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
     private companion object {
         val DEFINING_ATTRIBUTES = setOf("assign", "var", "item", "key")
 
-        /** The name in `$smarty.capture.name` / `$smarty.foreach.name` / `$smarty.section.name`: where it is given. */
+        /**
+         * The name in `$smarty.capture.name` / `$smarty.foreach.name` / `$smarty.section.name`: where it is given;
+         * the property in `$smarty.foreach.rows.index` / `$smarty.section.i.rownum`: the `{foreach}` / `{section}` tag.
+         */
         fun namedTagTargets(token: PsiElement): Array<PsiElement>? {
             val dot = PsiTreeUtil.prevLeaf(token) ?: return null
             if (!SmartyPsiUtil.isType(dot, DOT)) return null
-            val tagName = SmartyPsiUtil.smartyPath(dot)?.singleOrNull() ?: return null
-            if (tagName !in SmartyNamedTags.TAGS) return null
-            val targets = SmartyNamedTags.definitions(token.containingFile, tagName).filter { it.name == token.text }
-            return if (targets.isEmpty()) null else targets.map { it.target }.toTypedArray()
+            val path = SmartyPsiUtil.smartyPath(dot) ?: return null
+            val targets = when {
+                path.size == 1 && path[0] in SmartyNamedTags.TAGS ->
+                    SmartyNamedTags.definitions(token.containingFile, path[0]).filter { it.name == token.text }.map { it.target }
+                path.size == 2 && token.text in SmartyNamedTags.PROPERTIES[path[0]].orEmpty() ->
+                    SmartyNamedTags.definitions(token.containingFile, path[0]).filter { it.name == path[1] }
+                        .mapNotNull { tagNameOf(it.target) }
+                else -> return null
+            }
+            return if (targets.isEmpty()) null else targets.toTypedArray()
+        }
+
+        /** `foreach` in the `{foreach ...}` tag that [element] is part of. */
+        fun tagNameOf(element: PsiElement): PsiElement? {
+            var e: PsiElement? = element
+            while (e != null && !SmartyPsiUtil.isType(e, OPEN_TAG)) e = e.parent
+            return SmartyPsiUtil.tagNameNode(e?.node)?.psi
         }
 
         /**

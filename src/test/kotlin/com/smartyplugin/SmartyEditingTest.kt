@@ -294,6 +294,17 @@ class SmartyEditingTest : BasePlatformTestCase() {
         assertNull(gotoTarget(text, "missing}"))
     }
 
+    fun testGotoSmartyLoopProperties() {
+        val text = $$"""
+            {foreach $list as $row name=rows}{$smarty.foreach.rows.index}{$smarty.foreach.rows.nope}{/foreach}
+            {section 'i' $list}{$smarty.section.i.rownum}{/section}{$smarty.foreach.other.total}
+            """.trimIndent()
+        assertEquals("foreach at 1", gotoTarget(text, "index}"))
+        assertEquals("section at ${text.indexOf("{section") + 1}", gotoTarget(text, "rownum}"))
+        assertNull(gotoTarget(text, "nope}"))  // not a property
+        assertNull(gotoTarget(text, "total}")) // no such loop
+    }
+
     fun testSmartyConfigNames() {
         myFixture.addFileToProject("site.conf", "title = Home\n[footer]\ncopyright = 2026\n")
         assertTrue(completionAt("{config_load 'site.conf' 'footer'}{\$smarty.config.<caret>}").contains("title"))

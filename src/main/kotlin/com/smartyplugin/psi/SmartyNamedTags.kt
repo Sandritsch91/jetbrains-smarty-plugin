@@ -20,6 +20,14 @@ object SmartyNamedTags {
     /** Tags whose name `$smarty.<tag>.<name>` refers to. */
     val TAGS: Set<String> = setOf("capture", "foreach", "section")
 
+    /** The properties of a named loop: `$smarty.foreach.rows.index`, `$smarty.section.i.rownum`. */
+    val PROPERTIES: Map<String, List<String>> = mapOf(
+        "foreach" to listOf("index", "iteration", "first", "last", "show", "total"),
+        "section" to listOf(
+            "index", "index_prev", "index_next", "iteration", "first", "last", "rownum", "loop", "show", "total",
+        ),
+    )
+
     /** A name and where it is given: the name in the tag, for an unnamed `{capture}` ("default") the tag name. */
     data class Definition(val name: String, val target: PsiElement)
 

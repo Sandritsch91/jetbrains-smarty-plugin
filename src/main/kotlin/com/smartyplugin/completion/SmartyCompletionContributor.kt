@@ -145,10 +145,6 @@ class SmartyCompletionContributor : CompletionContributor() {
         const val DUMMY = "IntellijIdeaRulezzz"
         val NAME_ATTRIBUTES_DEFINING_VARIABLES = setOf("var", "item", "key", "assign")
         val IDENTIFIER_PATTERN = Regex("[A-Za-z_][A-Za-z0-9_]*")
-        val FOREACH_PROPERTIES = listOf("index", "iteration", "first", "last", "show", "total")
-        val SECTION_PROPERTIES = listOf(
-            "index", "index_prev", "index_next", "iteration", "first", "last", "rownum", "loop", "show", "total",
-        )
         val SERVER_KEYS = listOf(
             "HTTP_HOST", "HTTP_REFERER", "HTTP_USER_AGENT", "HTTP_ACCEPT_LANGUAGE", "HTTPS", "REQUEST_URI",
             "REQUEST_METHOD", "QUERY_STRING", "SCRIPT_NAME", "PHP_SELF", "SERVER_NAME", "SERVER_PORT", "REMOTE_ADDR",
@@ -168,8 +164,8 @@ class SmartyCompletionContributor : CompletionContributor() {
                 path.size == 1 && path[0] == "config" ->
                     add(SmartyConfigVars.available(file).map { it.name }.toSet(), "config variable")
                 path.size == 1 && path[0] == "server" -> add(SERVER_KEYS, "\$_SERVER")
-                path.size == 2 && path[0] == "foreach" -> add(FOREACH_PROPERTIES, "{foreach} property")
-                path.size == 2 && path[0] == "section" -> add(SECTION_PROPERTIES, "{section} property")
+                path.size == 2 && path[0] in SmartyNamedTags.PROPERTIES ->
+                    add(SmartyNamedTags.PROPERTIES.getValue(path[0]), "{${path[0]}} property")
             }
         }
 

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Ctrl+Click on the property in `$smarty.foreach.rows.index` or `$smarty.section.i.rownum` goes to the `{foreach}` or `{section}` of that loop
+
 ## [0.2.5] - 2026-12-03
 
 ### Added
