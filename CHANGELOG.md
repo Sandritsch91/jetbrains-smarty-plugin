@@ -4,7 +4,12 @@
 
 ### Added
 
-- Ctrl+Click on the property in `$smarty.foreach.rows.index` or `$smarty.section.i.rownum` goes to the `{foreach}` or `{section}` of that loop
+- Ctrl+Click on the property in `$smarty.foreach.rows.index`, `$smarty.section.i.rownum` or `$row@index` goes to the `{foreach}` or `{section}` of that loop
+- Hover / Quick Documentation on loop properties (`$smarty.foreach.rows.index`, `$smarty.section.i.rownum`, `$row@index`) explains what they hold
+
+### Changed
+
+- `$smarty.config.` completion shows the value, `[section]` and file of each variable, like `{#...#}` completion
 
 ## [0.2.5] - 2026-12-03
 

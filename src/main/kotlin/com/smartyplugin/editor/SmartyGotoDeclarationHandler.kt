@@ -62,21 +62,31 @@ class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
 
         /**
          * The name in `$smarty.capture.name` / `$smarty.foreach.name` / `$smarty.section.name`: where it is given;
-         * the property in `$smarty.foreach.rows.index` / `$smarty.section.i.rownum`: the `{foreach}` / `{section}` tag.
+         * the property in `$smarty.foreach.rows.index` / `$smarty.section.i.rownum` / `$row@index`: the `{foreach}` /
+         * `{section}` tag of that loop.
          */
         fun namedTagTargets(token: PsiElement): Array<PsiElement>? {
-            val dot = PsiTreeUtil.prevLeaf(token) ?: return null
-            if (!SmartyPsiUtil.isType(dot, DOT)) return null
-            val path = SmartyPsiUtil.smartyPath(dot) ?: return null
-            val targets = when {
-                path.size == 1 && path[0] in SmartyNamedTags.TAGS ->
-                    SmartyNamedTags.definitions(token.containingFile, path[0]).filter { it.name == token.text }.map { it.target }
-                path.size == 2 && token.text in SmartyNamedTags.PROPERTIES[path[0]].orEmpty() ->
-                    SmartyNamedTags.definitions(token.containingFile, path[0]).filter { it.name == path[1] }
-                        .mapNotNull { tagNameOf(it.target) }
-                else -> return null
+            val property = SmartyNamedTags.loopPropertyAt(token)
+            val targets = if (property != null) {
+                loopTargets(token, property)
+            } else {
+                val dot = PsiTreeUtil.prevLeaf(token) ?: return null
+                if (!SmartyPsiUtil.isType(dot, DOT)) return null
+                val tagName = SmartyPsiUtil.smartyPath(dot)?.singleOrNull() ?: return null
+                if (tagName !in SmartyNamedTags.TAGS) return null
+                SmartyNamedTags.definitions(token.containingFile, tagName).filter { it.name == token.text }.map { it.target }
             }
             return if (targets.isEmpty()) null else targets.toTypedArray()
+        }
+
+        /** The `{foreach}` / `{section}` tag of the loop that [property] belongs to. */
+        fun loopTargets(token: PsiElement, property: SmartyNamedTags.LoopProperty): List<PsiElement> {
+            val variable = property.variable
+                ?: return SmartyNamedTags.definitions(token.containingFile, property.tag).filter { it.name == property.loop }
+                    .mapNotNull { tagNameOf(it.target) }
+            // $row@index: the {foreach} that defines $row (as $row, item="row")
+            val definition = templateDefinition(variable, variable.text.substring(1)) ?: return emptyList()
+            return listOfNotNull(tagNameOf(definition)?.takeIf { it.text == "foreach" })
         }
 
         /** `foreach` in the `{foreach ...}` tag that [element] is part of. */

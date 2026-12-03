@@ -305,9 +305,47 @@ class SmartyEditingTest : BasePlatformTestCase() {
         assertNull(gotoTarget(text, "total}")) // no such loop
     }
 
+    fun testGotoAtLoopProperties() {
+        val text = $$"""
+            {foreach $list as $row}{$row@index}{/foreach}
+            {foreach from=$list item="it"}{$it@iteration}{/foreach}
+            {assign var="x" value=1}{$x@first}{$row@nope}
+            """.trimIndent()
+        assertEquals("foreach at 1", gotoTarget(text, "index}"))
+        assertEquals("foreach at ${text.indexOf("{foreach from") + 1}", gotoTarget(text, "iteration}"))
+        assertNull(gotoTarget(text, "first}")) // $x is not a loop item
+        assertNull(gotoTarget(text, "nope}"))  // not a property
+    }
+
+    fun testLoopPropertyDocumentation() {
+        val text = $$"""
+            {foreach $list as $row name=rows}{$smarty.foreach.rows.iteration}{$row@key}{/foreach}
+            {section 'i' $list}{$smarty.section.i.index_prev}{/section}
+            """.trimIndent()
+        myFixture.configureByText("doc.tpl", text)
+        fun doc(at: String): String {
+            myFixture.editor.caretModel.moveToOffset(text.indexOf(at) + 1)
+            val element = com.intellij.codeInsight.documentation.DocumentationManager.getInstance(project)
+                .findTargetElement(myFixture.editor, myFixture.file) ?: return ""
+            return com.intellij.codeInsight.documentation.DocumentationManager.getProviderFromElement(element)
+                .generateDoc(element, null).orEmpty()
+        }
+        val iteration = doc("iteration}")
+        assertTrue(iteration, iteration.contains("\$smarty.foreach.rows.iteration") && iteration.contains("starting at 1"))
+        val key = doc("key}")
+        assertTrue(key, key.contains("\$row@key") && key.contains("The key of the current item"))
+        val prev = doc("index_prev}")
+        assertTrue(prev, prev.contains("-1 on the first iteration") && prev.contains("{section} property"))
+    }
+
     fun testSmartyConfigNames() {
         myFixture.addFileToProject("site.conf", "title = Home\n[footer]\ncopyright = 2026\n")
         assertTrue(completionAt("{config_load 'site.conf' 'footer'}{\$smarty.config.<caret>}").contains("title"))
+        // the same details as {#...#}: value, [section], file
+        val copyright = myFixture.lookupElements!!.first { it.lookupString == "copyright" }
+        val presentation = com.intellij.codeInsight.lookup.LookupElementPresentation.renderElement(copyright)
+        assertEquals(" = 2026", presentation.tailText)
+        assertEquals("[footer] site.conf", presentation.typeText)
     }
 
     fun testGotoSmartyConfigNames() {

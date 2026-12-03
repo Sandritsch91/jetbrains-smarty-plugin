@@ -11,9 +11,13 @@ import com.smartyplugin.lang.SmartyFileViewProvider
 import com.smartyplugin.lang.SmartyTags
 import com.smartyplugin.lexer.SmartyTokenTypes.MODIFIER_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.TAG_NAME
+import com.smartyplugin.psi.SmartyNamedTags
 import com.smartyplugin.psi.SmartyPsiUtil
 
-/** Hover / Quick Documentation for Smarty's own tags (`{foreach}`, `{registerJs}`) and modifiers (`|escape`). */
+/**
+ * Hover / Quick Documentation for Smarty's own tags (`{foreach}`, `{registerJs}`), modifiers (`|escape`) and loop
+ * properties (`$smarty.foreach.rows.index`, `$row@index`).
+ */
 class SmartyDocumentationProvider : AbstractDocumentationProvider() {
     override fun getCustomDocumentationElement(
         editor: Editor,
@@ -26,6 +30,7 @@ class SmartyDocumentationProvider : AbstractDocumentationProvider() {
         return when {
             SmartyPsiUtil.isType(token, TAG_NAME) && SmartyTags.tag(token.text) != null -> token
             SmartyPsiUtil.isType(token, MODIFIER_NAME) && modifier(token.text) != null -> token
+            SmartyNamedTags.loopPropertyAt(token) != null -> token
             else -> null
         }
     }
@@ -49,12 +54,16 @@ class SmartyDocumentationProvider : AbstractDocumentationProvider() {
             val description = if (modifier.source == "PHP") "PHP function used as a modifier" else null
             return doc(signature, description, "${modifier.source} modifier")
         }
+        SmartyNamedTags.loopPropertyAt(element)?.let { property ->
+            return doc(property.expression, property.description, "Smarty {${property.tag}} property")
+        }
         return null
     }
 
     override fun getQuickNavigateInfo(element: PsiElement?, originalElement: PsiElement?): String? {
         if (element == null) return null
         if (SmartyPsiUtil.isType(element, TAG_NAME)) return SmartyTags.tag(element.text)?.description
+        SmartyNamedTags.loopPropertyAt(element)?.let { return it.description }
         return null
     }
 

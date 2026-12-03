@@ -4,9 +4,13 @@ import com.intellij.lang.ASTNode
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
+import com.smartyplugin.lang.SmartyTags
 import com.smartyplugin.lexer.SmartyTokenTypes.ASSIGN
+import com.smartyplugin.lexer.SmartyTokenTypes.AT
+import com.smartyplugin.lexer.SmartyTokenTypes.DOT
 import com.smartyplugin.lexer.SmartyTokenTypes.IDENTIFIER
 import com.smartyplugin.lexer.SmartyTokenTypes.RDELIM
+import com.smartyplugin.lexer.SmartyTokenTypes.VARIABLE
 import com.smartyplugin.lexer.SmartyTokenTypes.WHITE_SPACE
 import com.smartyplugin.parser.SmartyElementTypes.ATTRIBUTE
 import com.smartyplugin.parser.SmartyElementTypes.OPEN_TAG
@@ -20,13 +24,63 @@ object SmartyNamedTags {
     /** Tags whose name `$smarty.<tag>.<name>` refers to. */
     val TAGS: Set<String> = setOf("capture", "foreach", "section")
 
-    /** The properties of a named loop: `$smarty.foreach.rows.index`, `$smarty.section.i.rownum`. */
-    val PROPERTIES: Map<String, List<String>> = mapOf(
-        "foreach" to listOf("index", "iteration", "first", "last", "show", "total"),
-        "section" to listOf(
-            "index", "index_prev", "index_next", "iteration", "first", "last", "rownum", "loop", "show", "total",
+    /** The properties of a loop with what they hold: `$smarty.foreach.rows.index`, `$smarty.section.i.rownum`, `$row@index`. */
+    val PROPERTY_DOCS: Map<String, Map<String, String>> = mapOf(
+        "foreach" to linkedMapOf(
+            "index" to "The index of the current iteration, starting at 0.",
+            "iteration" to "The number of the current iteration, starting at 1.",
+            "first" to "true on the first iteration.",
+            "last" to "true on the last iteration.",
+            "show" to "Whether the loop ran: false when the array was empty. Usable after the {foreach}.",
+            "total" to "The number of iterations of the loop. Usable inside and after the {foreach}.",
+        ),
+        "section" to linkedMapOf(
+            "index" to "The current loop index, starting at 0 (or start=) and moving by step=.",
+            "index_prev" to "The previous loop index (index - step=): -1 on the first iteration by default.",
+            "index_next" to "The next loop index (index + step=).",
+            "iteration" to "The number of the current iteration, starting at 1 whatever start=, step= and max= are.",
+            "first" to "true on the first iteration.",
+            "last" to "true on the last iteration.",
+            "rownum" to "The number of the current iteration, starting at 1 (the same as iteration).",
+            "loop" to "The number of items of loop= (the count of the array). Usable inside and after the {section}.",
+            "show" to "Whether the {section} ran: false for show=false or when there is nothing to loop over. Usable after the {section}.",
+            "total" to "The number of iterations of the {section}. Usable inside and after the {section}.",
         ),
     )
+
+    /** `$row@key`: the key of the current item, besides the {foreach} properties. */
+    private const val KEY_DOC = "The key of the current item."
+
+    /** The property names of a named loop. */
+    val PROPERTIES: Map<String, List<String>> = PROPERTY_DOCS.mapValues { it.value.keys.toList() }
+
+    /**
+     * A loop property: `index` in `$smarty.foreach.rows.index` ([tag] foreach, [loop] "rows"),
+     * `$smarty.section.i.rownum` (section, "i") or `$row@index` (foreach, [variable] `$row`).
+     */
+    data class LoopProperty(val tag: String, val loop: String?, val variable: PsiElement?, val name: String) {
+        val description: String? get() = if (variable != null && name == "key") KEY_DOC else PROPERTY_DOCS[tag]?.get(name)
+
+        /** `$smarty.foreach.rows.index` / `$row@index` */
+        val expression: String get() = if (variable != null) "${variable.text}@$name" else "\$smarty.$tag.$loop.$name"
+    }
+
+    /** The loop property that [token] is the name of, or null. */
+    fun loopPropertyAt(token: PsiElement): LoopProperty? {
+        val prev = PsiTreeUtil.prevLeaf(token) ?: return null
+        val name = token.text
+        if (SmartyPsiUtil.isType(prev, DOT)) {
+            val path = SmartyPsiUtil.smartyPath(prev) ?: return null
+            if (path.size != 2 || name !in PROPERTIES[path[0]].orEmpty()) return null
+            return LoopProperty(path[0], path[1], null, name)
+        }
+        if (SmartyPsiUtil.isType(prev, AT)) {
+            val variable = PsiTreeUtil.prevLeaf(prev)
+            if (variable == null || !SmartyPsiUtil.isType(variable, VARIABLE) || name !in SmartyTags.LOOP_PROPERTIES) return null
+            return LoopProperty("foreach", null, variable, name)
+        }
+        return null
+    }
 
     /** A name and where it is given: the name in the tag, for an unnamed `{capture}` ("default") the tag name. */
     data class Definition(val name: String, val target: PsiElement)

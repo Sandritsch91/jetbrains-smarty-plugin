@@ -161,8 +161,7 @@ class SmartyCompletionContributor : CompletionContributor() {
                 path.size == 1 && path[0] in SmartyNamedTags.TAGS ->
                     add(SmartyNamedTags.definitions(file, path[0]).map { it.name }.toCollection(LinkedHashSet()), "{${path[0]}}")
                 path.size == 1 && path[0] == "block" -> add(listOf("child", "parent"), "{block}")
-                path.size == 1 && path[0] == "config" ->
-                    add(SmartyConfigVars.available(file).map { it.name }.toSet(), "config variable")
+                path.size == 1 && path[0] == "config" -> configLookups(file).forEach { rs.addElement(it) }
                 path.size == 1 && path[0] == "server" -> add(SERVER_KEYS, "\$_SERVER")
                 path.size == 2 && path[0] in SmartyNamedTags.PROPERTIES ->
                     add(SmartyNamedTags.PROPERTIES.getValue(path[0]), "{${path[0]}} property")
@@ -173,23 +172,28 @@ class SmartyCompletionContributor : CompletionContributor() {
             val start = position.textRange.startOffset + if (position.text.startsWith("#")) 1 else 0
             val rs = result.withPrefixMatcher(position.containingFile.text.substring(start, maxOf(start, parameters.offset)))
             val closed = position.text.startsWith("#")
-            val seen = HashSet<String>()
-            for (v in SmartyConfigVars.available(parameters.originalFile)) {
-                if (!seen.add(v.name)) continue
+            for (item in configLookups(parameters.originalFile)) {
                 rs.addElement(
-                    LookupElementBuilder.create(v.name)
-                        .withIcon(AllIcons.Nodes.Variable)
-                        .withTailText(" = " + v.value, true)
-                        .withTypeText(v.section?.let { "[$it] " }.orEmpty() + v.target.containingFile.name, true)
-                        .withInsertHandler { context, _ ->
-                            val doc = context.document
-                            val tail = context.tailOffset
-                            if (!closed && (tail >= doc.textLength || doc.charsSequence[tail] != '#')) doc.insertString(tail, "#")
-                            context.editor.caretModel.moveToOffset(tail + 1)
-                        },
+                    item.withInsertHandler { context, _ ->
+                        val doc = context.document
+                        val tail = context.tailOffset
+                        if (!closed && (tail >= doc.textLength || doc.charsSequence[tail] != '#')) doc.insertString(tail, "#")
+                        context.editor.caretModel.moveToOffset(tail + 1)
+                    },
                 )
             }
             rs.stopHere()
+        }
+
+        /** The config variables of the loaded .conf files, with their value, [section] and file. */
+        fun configLookups(file: PsiFile): List<LookupElementBuilder> {
+            val seen = HashSet<String>()
+            return SmartyConfigVars.available(file).filter { seen.add(it.name) }.map { v ->
+                LookupElementBuilder.create(v.name)
+                    .withIcon(AllIcons.Nodes.Variable)
+                    .withTailText(" = " + v.value, true)
+                    .withTypeText(v.section?.let { "[$it] " }.orEmpty() + v.target.containingFile.name, true)
+            }
         }
 
         fun completeBlockNames(parameters: CompletionParameters, position: PsiElement, name: PsiElement, result: CompletionResultSet) {
