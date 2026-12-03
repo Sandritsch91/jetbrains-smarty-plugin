@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Find Usages (Alt+F7) on a `{capture}` name lists its `$smarty.capture.content` uses, in the template, inside double-quoted strings and in the templates that `{extends}` it; also from a use, and for `{foreach}` / `{section}` names. Ctrl+Click on the name in `{capture name="content"}` shows the uses, and the caret on the name or a use highlights them in the file
+
 ## [0.2.6] - 2026-12-03
 
 ### Added

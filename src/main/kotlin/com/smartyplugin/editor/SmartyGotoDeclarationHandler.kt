@@ -49,6 +49,11 @@ class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
         }
         // content in $smarty.capture.content, rows / index in $smarty.foreach.rows.index: the {capture} / {foreach} of that name
         namedTagTargets(token)?.let { return it }
+        // the name in {capture name="content"} itself: its uses ($smarty.capture.content)
+        SmartyNamedTags.definitionAt(token)?.takeIf { !it.fromUse }?.let { found ->
+            val uses = SmartyNamedTags.usages(found.tag, found.definition).map { it.element }.distinct()
+            return if (uses.isEmpty()) null else uses.toTypedArray()
+        }
         if (!SmartyPsiUtil.isType(token, VARIABLE)) return null
         val name = token.text.substring(1)
         val local = templateDefinition(token, name)

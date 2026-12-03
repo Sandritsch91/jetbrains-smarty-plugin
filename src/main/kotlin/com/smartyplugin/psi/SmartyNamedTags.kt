@@ -1,6 +1,7 @@
 package com.smartyplugin.psi
 
 import com.intellij.lang.ASTNode
+import com.intellij.openapi.util.TextRange
 import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.util.PsiTreeUtil
@@ -10,6 +11,8 @@ import com.smartyplugin.lexer.SmartyTokenTypes.AT
 import com.smartyplugin.lexer.SmartyTokenTypes.DOT
 import com.smartyplugin.lexer.SmartyTokenTypes.IDENTIFIER
 import com.smartyplugin.lexer.SmartyTokenTypes.RDELIM
+import com.smartyplugin.lexer.SmartyTokenTypes.STRING
+import com.smartyplugin.lexer.SmartyTokenTypes.TAG_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.VARIABLE
 import com.smartyplugin.lexer.SmartyTokenTypes.WHITE_SPACE
 import com.smartyplugin.parser.SmartyElementTypes.ATTRIBUTE
@@ -107,6 +110,72 @@ object SmartyNamedTags {
                 }
                 true
             }
+        }
+        return result
+    }
+
+    /** A definition found from the caret: its tag (`capture`), the definition, and whether the caret was on a use. */
+    data class Found(val tag: String, val definition: Definition, val fromUse: Boolean)
+
+    /**
+     * The definition that [token] refers to: `content` in `$smarty.capture.content`, or the name in
+     * `{capture name="content"}` itself. Not the tag name of an unnamed `{capture}`: `default` is found from its uses.
+     */
+    fun definitionAt(token: PsiElement): Found? {
+        for (tag in TAGS) {
+            val name = SmartyPsiUtil.smartyName(token, tag) ?: continue
+            val definition = definitions(token.containingFile, tag).firstOrNull { it.name == name } ?: return null
+            return Found(tag, definition, true)
+        }
+        if (SmartyPsiUtil.isType(token, TAG_NAME)) return null
+        val openTag = PsiTreeUtil.findFirstParent(token) { SmartyPsiUtil.isType(it, OPEN_TAG) } ?: return null
+        val tag = SmartyPsiUtil.tagName(openTag.node)?.takeIf { it in TAGS } ?: return null
+        val definition = definitions(token.containingFile, tag).firstOrNull { it.target == token || it.target == token.parent }
+        return definition?.let { Found(tag, it, false) }
+    }
+
+    /** The range of the bare name in [definition]: without the quotes of `name="content"`. */
+    fun nameRange(definition: Definition): TextRange {
+        val range = definition.target.textRange
+        val text = definition.target.text
+        val quoted = text.length >= 2 && (text[0] == '"' || text[0] == '\'') && text.last() == text[0]
+        return if (quoted) TextRange(range.startOffset + 1, range.endOffset - 1) else range
+    }
+
+    /**
+     * The uses of [definition] (a `{tag}` name): `$smarty.capture.content`, also inside double-quoted strings, in its
+     * template and the templates that extend it, where they refer to this definition.
+     */
+    fun usages(tag: String, definition: Definition): List<SmartyVariableUsages.Occurrence> {
+        val result = ArrayList<SmartyVariableUsages.Occurrence>()
+        val start = definition.target.containingFile ?: return result
+        val name = definition.name
+        val inString = Regex("\\\$smarty\\." + tag + "\\." + Regex.escape(name) + "(?![A-Za-z0-9_])")
+        val seen = HashSet<PsiFile>()
+        var level = listOf(start)
+        var depth = 0
+        while (level.isNotEmpty() && depth++ < 20) {
+            val next = ArrayList<PsiFile>()
+            for (file in level) {
+                if (!seen.add(file)) continue
+                next.addAll(SmartyInheritance.children(file))
+                val root = SmartyPsiUtil.smartyFile(file) ?: continue
+                if (!root.text.contains(name)) continue
+                if (definitions(root, tag).none { it.name == name && it.target == definition.target }) continue
+                PsiTreeUtil.processElements(root) { e ->
+                    if (e.firstChild != null) return@processElements true
+                    if (SmartyPsiUtil.smartyName(e, tag) == name) {
+                        result.add(SmartyVariableUsages.Occurrence(e, e.textRange))
+                    } else if (SmartyPsiUtil.isType(e, STRING) && e.text.startsWith("\"")) {
+                        for (m in inString.findAll(e.text)) {
+                            val at = e.textRange.startOffset + m.range.last + 1 - name.length
+                            result.add(SmartyVariableUsages.Occurrence(e, TextRange(at, at + name.length)))
+                        }
+                    }
+                    true
+                }
+            }
+            level = next
         }
         return result
     }

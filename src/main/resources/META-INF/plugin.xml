@@ -75,6 +75,10 @@
                          groupName="Smarty" enabledByDefault="true" level="WARNING"
                          implementationClass="com.smartyplugin.editor.SmartyIgnoredContentInspection"/>
         <highlightUsagesHandlerFactory implementation="com.smartyplugin.editor.SmartyVariableHighlightUsagesFactory"/>
+        <highlightUsagesHandlerFactory implementation="com.smartyplugin.editor.SmartyNamedTagHighlightUsagesFactory"/>
+        <usageTargetProvider implementation="com.smartyplugin.editor.SmartyNamedTagUsageTargetProvider"/>
+        <findUsagesHandlerFactory implementation="com.smartyplugin.editor.SmartyNamedTagFindUsagesHandlerFactory"
+                                  order="first"/>
         <documentationProvider implementation="com.smartyplugin.editor.SmartyDocumentationProvider"/>
         <multiHostInjector implementation="com.smartyplugin.editor.SmartyCodeBlockInjector"/>
         <projectConfigurable parentId="language" id="smarty" displayName="Smarty"
