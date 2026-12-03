@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-03
+
 ### Added
 
 - Find Usages (Alt+F7) on a `{capture}` name lists its `$smarty.capture.content` uses, in the template, inside double-quoted strings and in the templates that `{extends}` it; also from a use, and for `{foreach}` / `{section}` names. Ctrl+Click on the name in `{capture name="content"}` shows the uses, and the caret on the name or a use highlights them in the file
@@ -89,7 +91,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.3...v0.2.4
