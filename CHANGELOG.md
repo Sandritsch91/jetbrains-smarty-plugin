@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.6] - 2026-12-03
+
 ### Added
 
 - Ctrl+Click on the property in `$smarty.foreach.rows.index`, `$smarty.section.i.rownum` or `$row@index` goes to the `{foreach}` or `{section}` of that loop
@@ -83,7 +85,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.5...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.6...HEAD
+[0.2.6]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.4...v0.2.5
 [0.2.4]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.3...v0.2.4
 [0.2.3]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.2...v0.2.3
