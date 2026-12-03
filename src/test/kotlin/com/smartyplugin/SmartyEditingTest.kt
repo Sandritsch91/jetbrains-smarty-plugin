@@ -299,6 +299,20 @@ class SmartyEditingTest : BasePlatformTestCase() {
         assertTrue(completionAt("{config_load 'site.conf' 'footer'}{\$smarty.config.<caret>}").contains("title"))
     }
 
+    fun testGotoSmartyConfigNames() {
+        myFixture.addFileToProject("site.conf", "title = Home\n[footer]\ncopyright = 2026\n")
+        val text = "{config_load 'site.conf' 'footer'}{\$smarty.config.copyright}{\$smarty.config.title}{\$smarty.config.missing}"
+        fun target(at: String): String? {
+            myFixture.configureByText("goto.tpl", text)
+            val target = com.intellij.codeInsight.navigation.actions.GotoDeclarationAction
+                .findTargetElement(project, myFixture.editor, text.indexOf(at) + 1) ?: return null
+            return "${target.containingFile.name} at ${target.textRange.startOffset}"
+        }
+        assertEquals("site.conf at 22", target("copyright}"))
+        assertEquals("site.conf at 0", target("title}"))
+        assertNull(target("missing}"))
+    }
+
     // ------------------------------------------------------------ typing
 
     fun testClosingBraceInsertsEndTag() {

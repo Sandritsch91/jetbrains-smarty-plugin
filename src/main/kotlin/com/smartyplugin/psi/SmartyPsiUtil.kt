@@ -219,9 +219,13 @@ object SmartyPsiUtil {
 
     /** The name in `$smarty.const.NAME` when [element] is that name. */
     @JvmStatic
-    fun smartyConstantName(element: PsiElement): String? {
+    fun smartyConstantName(element: PsiElement): String? = smartyName(element, "const")
+
+    /** The name in `$smarty.<path>.NAME` when [element] is that name, e.g. `title` in `$smarty.config.title`. */
+    @JvmStatic
+    fun smartyName(element: PsiElement, vararg path: String): String? {
         val dot = PsiTreeUtil.prevLeaf(element) ?: return null
-        if (!isType(dot, DOT) || smartyPath(dot) != listOf("const")) return null
+        if (!isType(dot, DOT) || smartyPath(dot) != path.toList()) return null
         return element.text.takeIf { NAME.matches(it) }
     }
 

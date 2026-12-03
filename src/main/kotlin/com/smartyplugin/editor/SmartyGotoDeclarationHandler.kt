@@ -22,7 +22,8 @@ import com.smartyplugin.psi.SmartyPsiUtil
 
 /**
  * Ctrl+Click on `$name` goes to where the template receives it (e.g. the PHP render call); on the name in
- * `$smarty.capture.content` to the `{capture}` of that name.
+ * `$smarty.capture.content` to the `{capture}` of that name; on `{#title#}` / `$smarty.config.title` to its line in the
+ * loaded .conf file.
  */
 class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
     override fun getGotoDeclarationTargets(source: PsiElement?, offset: Int, editor: Editor?): Array<PsiElement>? {
@@ -41,8 +42,8 @@ class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
             else -> emptyList()
         }
         if (plugins.isNotEmpty()) return plugins.map { it.target }.distinct().toTypedArray()
-        // {#title#}: its line in the loaded .conf file(s)
-        SmartyConfigVars.nameAt(token)?.let { configName ->
+        // {#title#}, $smarty.config.title: its line in the loaded .conf file(s)
+        (SmartyConfigVars.nameAt(token) ?: SmartyPsiUtil.smartyName(token, "config"))?.let { configName ->
             val targets = SmartyConfigVars.available(file).filter { it.name == configName }.map { it.target }
             return if (targets.isEmpty()) null else targets.toTypedArray()
         }

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Ctrl+Click on the name in `$smarty.config.title` goes to its line in the loaded `.conf` file, like `{#title#}`
+
 ## [0.2.4] - 2026-12-02
 
 ### Added
