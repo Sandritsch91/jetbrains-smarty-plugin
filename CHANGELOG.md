@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-09
+
 ### Fixed
 
 - Upper-case word operators (`OR`, `AND`, `EQ`, `NEQ`, `AS`, `TO`, ...) are operators, as in Smarty: `{if ($a eq null OR $b)}` inside parentheses no longer shows "',' or an operator expected"
@@ -95,7 +97,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.7...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.8...HEAD
+[0.2.8]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.5...v0.2.6
 [0.2.5]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.4...v0.2.5
