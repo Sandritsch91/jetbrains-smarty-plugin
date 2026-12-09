@@ -152,7 +152,7 @@ internal object SmartyPhpTypes {
         // shorthand: $items as [$key =>] $item
         for (i in tokens.indices) {
             val t = tokens[i]
-            if (t.elementType === KEYWORD && t.text == "as" && i > 0) {
+            if (t.elementType === KEYWORD && t.text.equals("as", true) && i > 0) {
                 val last = if (tokens[tokens.size - 1].elementType === RDELIM) tokens[tokens.size - 2] else tokens[tokens.size - 1]
                 val source = tokens[i - 1]
                 if (last.elementType === VARIABLE && last.text == "$$name" && source.elementType === VARIABLE) {

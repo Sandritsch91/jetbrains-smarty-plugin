@@ -155,7 +155,7 @@ internal class SmartyTagCheck(private val holder: AnnotationHolder, private val 
     /** `{foreach $list as $key => $item}`, or the attribute form `{foreach from=$list item=item}`. */
     private fun checkForeach(tag: ASTNode) {
         val tokens = tokens(tag)
-        val asIndex = tokens.indexOfFirst { it.elementType === KEYWORD && it.text == "as" }
+        val asIndex = tokens.indexOfFirst { it.elementType === KEYWORD && it.text.equals("as", true) }
         if (asIndex < 0) {
             checkAttributes(tag, "foreach")
             return
@@ -187,7 +187,7 @@ internal class SmartyTagCheck(private val holder: AnnotationHolder, private val 
     /** `{for $i = 1 to 10 step 2}`; the C-like form with ';' doesn't get here (the lexer doesn't know ';'). */
     private fun checkFor(tag: ASTNode) {
         val tokens = tokens(tag)
-        val to = tokens.indexOfFirst { it.elementType === KEYWORD && it.text == "to" }
+        val to = tokens.indexOfFirst { it.elementType === KEYWORD && it.text.equals("to", true) }
         val assign = tokens.indexOfFirst { it.elementType === ASSIGN }
         if (to < 0 || assign < 0 || assign > to || tokens[0].elementType !== VARIABLE) {
             val range = if (tokens.isEmpty()) SmartyPsiUtil.tagNameNode(tag)!!.textRange
@@ -198,9 +198,9 @@ internal class SmartyTagCheck(private val holder: AnnotationHolder, private val 
         if (assign + 1 == to) error(tokens[assign].textRange, "Expression expected after '='")
         for (i in to until tokens.size) {
             val t = tokens[i]
-            if (t.elementType !== KEYWORD || t.text != "to" && t.text != "step") continue
+            if (t.elementType !== KEYWORD || !t.text.equals("to", true) && !t.text.equals("step", true)) continue
             val next = tokens.getOrNull(i + 1)
-            if (next == null || next.elementType === KEYWORD && next.text == "step") {
+            if (next == null || next.elementType === KEYWORD && next.text.equals("step", true)) {
                 error(t.textRange, "Expression expected after '${t.text}'")
             }
         }

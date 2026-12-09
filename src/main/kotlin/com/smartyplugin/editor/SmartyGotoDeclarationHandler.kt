@@ -138,7 +138,7 @@ class SmartyGotoDeclarationHandler : GotoDeclarationHandler {
             var afterAs = false
             var leaf: PsiElement? = PsiTreeUtil.firstChild(openTag)
             while (leaf != null && openTag.textRange.contains(leaf.textRange)) {
-                if (SmartyPsiUtil.isType(leaf, KEYWORD) && leaf.text == "as") {
+                if (SmartyPsiUtil.isType(leaf, KEYWORD) && leaf.text.equals("as", true)) {
                     afterAs = true
                 } else if (afterAs && SmartyPsiUtil.isType(leaf, VARIABLE) && leaf.text == "$$name") {
                     return leaf

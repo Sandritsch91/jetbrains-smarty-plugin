@@ -213,7 +213,7 @@ class SmartyLexer @JvmOverloads constructor(delimiters: SmartyDelimiters = Smart
                 }
                 afterPipe -> MODIFIER_NAME
                 !isMemberAccess(p) && isFollowedByAssign(q) -> ATTR_NAME // before keywords: {use class="X" as="Y"}
-                word in KEYWORDS && !isMemberAccess(p) -> KEYWORD
+                word.lowercase() in KEYWORDS && !isMemberAccess(p) -> KEYWORD // Smarty: case-insensitive, {if $a OR $b}
                 word in CONSTANTS && !isMemberAccess(p) -> CONSTANT
                 else -> IDENTIFIER
             }

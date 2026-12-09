@@ -113,4 +113,24 @@ class SmartySyntaxCheckTest : BasePlatformTestCase() {
             """.trimIndent()
         assertEquals(emptyList<String>(), errors(text))
     }
+
+    /** Smarty's word operators are case-insensitive: OR, AND, EQ, ... also inside parentheses. */
+    fun testUppercaseWordOperators() {
+        val text = $$"""
+            {if
+                $user->isActive() AND
+                !$order->isPaid AND
+                in_array($order->status, Status::open()) AND
+                ($order->parent eq null OR $order->parent->closed_at neq null)
+            }x{/if}
+            {if ($a EQ 1 Or $b GTE 2) and (not $c XOR $d)}x{/if}
+            {if ($a IS EVEN) || isset($b) && (EMPTY($c) OR $d MOD 2)}x{/if}
+            {foreach $list AS $k => $v}{$v}{/foreach}
+            {for $i = 1 TO 10 STEP 2}{$i}{/for}
+            {$smarty.const.STEP}{Status::IN}{$obj->TO}
+            """.trimIndent()
+        assertEquals(emptyList<String>(), errors(text))
+        // still an error: an operator without its right operand
+        assertEquals(listOf("Expression expected after 'OR' at 'OR'"), errors($$"""{if ($a OR)}x{/if}"""))
+    }
 }

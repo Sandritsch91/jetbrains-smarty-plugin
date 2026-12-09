@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Upper-case word operators (`OR`, `AND`, `EQ`, `NEQ`, `AS`, `TO`, ...) are operators, as in Smarty: `{if ($a eq null OR $b)}` inside parentheses no longer shows "',' or an operator expected"
+
 ## [0.2.7] - 2026-12-03
 
 ### Added

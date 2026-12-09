@@ -189,20 +189,20 @@ internal class SmartySyntaxCheck(private val holder: AnnotationHolder, private v
                 type === MODIFIER_NAME
         }
 
-        fun isCallableKeyword(node: ASTNode): Boolean = node.elementType === KEYWORD && (node.text == "isset" || node.text == "empty")
+        fun isCallableKeyword(node: ASTNode): Boolean = node.elementType === KEYWORD && node.text.lowercase().let { it == "isset" || it == "empty" }
 
         /** An operator that needs an operand after it; "$i++" and the ternary's "?" of "?:" are left alone. */
         fun isOperator(node: ASTNode, prev: ASTNode?): Boolean {
             val type = node.elementType
             if (type === OPERATOR) return node.text !in INCREMENTS || prev == null || !endsValue(prev)
-            if (type === KEYWORD) return node.text in BINARY_KEYWORDS
+            if (type === KEYWORD) return node.text.lowercase() in BINARY_KEYWORDS
             if (type === COLON) return true // the ternary's ":"; modifier colons are handled before
             return type === ASSIGN || type === DOUBLE_ARROW
         }
 
         fun isBinaryOnly(node: ASTNode): Boolean =
             node.elementType === OPERATOR && node.text in BINARY_ONLY ||
-                node.elementType === KEYWORD && node.text in BINARY_KEYWORDS
+                node.elementType === KEYWORD && node.text.lowercase() in BINARY_KEYWORDS
 
         /** "(int)$a": a group with nothing but a type name. */
         fun isCast(bracket: Bracket): Boolean {

@@ -186,7 +186,7 @@ internal object SmartyTagLayout {
 
     /** isset($a), empty($a) */
     private fun isCallableKeyword(node: ASTNode): Boolean =
-        node.elementType === KEYWORD && node.text in CALLABLE_KEYWORDS
+        node.elementType === KEYWORD && node.text.lowercase() in CALLABLE_KEYWORDS
 
     private fun isUnary(operator: ASTNode): Boolean {
         val op = operator.text
