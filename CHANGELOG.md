@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.9] - 2026-12-21
+
 ### Added
 
 - The modifiers `substr`, `strlen`, `round`, `str_repeat`, `mb_wordwrap` and `noprint`, and from Smarty 5 `join`, `split`, `raw`, `isset` and `empty`: completion, hover documentation, and no "Unknown modifier" warning
@@ -112,7 +114,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.8...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.9...HEAD
+[0.2.9]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.8...v0.2.9
 [0.2.8]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.6...v0.2.7
 [0.2.6]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.5...v0.2.6
