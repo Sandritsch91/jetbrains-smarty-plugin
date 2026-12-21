@@ -128,7 +128,7 @@ tasks.test {
     // Tests boot a full headless IDE; give them room.
     maxHeapSize = "2g"
     if (withoutPhp) {
-        exclude("**/SmartyPhpTest*", "**/SmartyYiiTest*", "**/SmartyDocumentationTest*")
+        exclude("**/SmartyPhpTest*", "**/SmartyPhpModifiersTest*", "**/SmartyYiiTest*", "**/SmartyDocumentationTest*")
         systemProperty("smarty.withoutPhp", "true")
     }
 }

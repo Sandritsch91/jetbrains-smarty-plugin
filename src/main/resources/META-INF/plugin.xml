@@ -66,6 +66,10 @@
         <localInspection language="SmartyTpl" shortName="SmartyRemovedTag" displayName="Tag removed in Smarty 4"
                          groupName="Smarty" enabledByDefault="true" level="WARNING"
                          implementationClass="com.smartyplugin.editor.SmartyRemovedTagInspection"/>
+        <localInspection language="SmartyTpl" shortName="SmartyPhpModifier"
+                         displayName="Unregistered PHP function as a modifier"
+                         groupName="Smarty" enabledByDefault="true" level="WARNING"
+                         implementationClass="com.smartyplugin.editor.SmartyPhpModifierInspection"/>
         <localInspection language="SmartyTpl" shortName="SmartyDuplicateDefinition"
                          displayName="Function or block defined twice"
                          groupName="Smarty" enabledByDefault="true" level="WARNING"

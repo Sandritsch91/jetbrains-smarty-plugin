@@ -17,6 +17,7 @@ import com.smartyplugin.lexer.SmartyTokenTypes.ARROW
 import com.smartyplugin.lexer.SmartyTokenTypes.ATTR_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.DOUBLE_COLON
 import com.smartyplugin.lexer.SmartyTokenTypes.IDENTIFIER
+import com.smartyplugin.lexer.SmartyTokenTypes.MODIFIER_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.STRING
 import com.smartyplugin.psi.SmartyPsiUtil
 
@@ -59,6 +60,13 @@ class SmartyPhpCompletionContributor : CompletionContributor() {
             val keys = result.withPrefixMatcher(keyPrefix)
             SmartyPhpWidgetConfig.completeKeys(position, widget, position.project, keys)
             keys.stopHere()
+            return
+        }
+        // {$name|md|}: the core contributor adds the modifiers of Smarty and the project
+        if (SmartyPsiUtil.isType(position, MODIFIER_NAME)) {
+            val inToken = parameters.offset - position.textRange.startOffset
+            val prefix = position.text.substring(0, maxOf(0, minOf(inToken, position.textLength)))
+            SmartyPhpModifiers.complete(position.project, result.withPrefixMatcher(prefix))
             return
         }
         val name = SmartyPsiUtil.isType(position, IDENTIFIER) || SmartyPsiUtil.isType(position, ATTR_NAME)

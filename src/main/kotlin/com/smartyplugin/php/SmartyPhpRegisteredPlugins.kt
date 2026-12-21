@@ -11,6 +11,7 @@ import com.jetbrains.php.lang.PhpLanguage
 import com.jetbrains.php.lang.psi.elements.ArrayCreationExpression
 import com.jetbrains.php.lang.psi.elements.ClassConstantReference
 import com.jetbrains.php.lang.psi.elements.ClassReference
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.StringLiteralExpression
@@ -26,6 +27,7 @@ class SmartyPhpRegisteredPlugins : SmartyPluginProvider {
     override fun getPlugins(project: Project): List<Plugin> {
         val result = ArrayList<Plugin>()
         val seen = HashSet<MethodReference>()
+        val projectScope = GlobalSearchScope.projectScope(project)
         PsiSearchHelper.getInstance(project).processElementsWithWord(
             { element, _ ->
                 if (!element.language.isKindOf(PhpLanguage.INSTANCE)) return@processElementsWithWord true
@@ -34,19 +36,51 @@ class SmartyPhpRegisteredPlugins : SmartyPluginProvider {
                 val params = call.parameters
                 if (params.size < 2) return@processElementsWithWord true
                 val kind = kind(params[0]) ?: return@processElementsWithWord true
+                // of libraries only the modifiers: a missing one would be reported as an unregistered PHP function
+                val inProject = call.containingFile?.virtualFile?.let { projectScope.contains(it) } ?: true
+                if (kind != Kind.MODIFIER && !inProject) return@processElementsWithWord true
                 val name = (params[1] as? StringLiteralExpression)?.contents
                 if (name.isNullOrEmpty()) return@processElementsWithWord true
                 val target = params.getOrNull(2)?.let { callback(project, it) } ?: params[1]
                 result.add(Plugin(kind, name, target, "registerPlugin"))
                 true
             },
-            GlobalSearchScope.projectScope(project), "registerPlugin", UsageSearchContext.IN_CODE, true,
+            GlobalSearchScope.allScope(project), "registerPlugin", UsageSearchContext.IN_CODE, true,
         )
         return result
     }
 
     override fun isPhpFunction(project: Project, name: String): Boolean =
-        PhpIndex.getInstance(project).getFunctionsByName(name).isNotEmpty()
+        SmartyPhpModifiers.global(PhpIndex.getInstance(project), name) != null
+
+    /**
+     * `registerPlugin('modifier', $name, $name)` in a loop, `registerDefaultPluginHandler(...)`, or a Smarty 5
+     * extension with `getModifierCallback()` / `getModifierCompiler()`.
+     */
+    override fun hasUnreadableModifiers(project: Project): Boolean =
+        anyInCode(project, "registerPlugin") { element ->
+            val call = PsiTreeUtil.getParentOfType(element, MethodReference::class.java, false)
+            val params = call?.takeIf { it.name == "registerPlugin" }?.parameters.orEmpty()
+            params.size >= 2 && params[1] !is StringLiteralExpression &&
+                // a type that isn't written out may be 'modifier'
+                (kind(params[0]) == Kind.MODIFIER || params[0] !is StringLiteralExpression && params[0] !is ClassConstantReference)
+        } || anyInCode(project, "registerDefaultPluginHandler") { it.parent is MethodReference } ||
+            anyInCode(project, "getModifierCallback") { it.parent is Method } ||
+            anyInCode(project, "getModifierCompiler") { it.parent is Method }
+
+    /** Whether [condition] holds for [word] somewhere in PHP code, outside of Smarty itself. */
+    private fun anyInCode(project: Project, word: String, condition: (PsiElement) -> Boolean): Boolean {
+        var found = false
+        PsiSearchHelper.getInstance(project).processElementsWithWord(
+            { element, _ ->
+                found = element.language.isKindOf(PhpLanguage.INSTANCE) && condition(element) &&
+                    element.containingFile?.virtualFile?.path?.contains("/smarty/smarty/") != true
+                !found
+            },
+            GlobalSearchScope.allScope(project), word, UsageSearchContext.IN_CODE, true,
+        )
+        return found
+    }
 
     private fun kind(type: PsiElement): Kind? {
         val text = when (type) {

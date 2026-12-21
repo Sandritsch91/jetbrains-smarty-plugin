@@ -20,6 +20,10 @@ object SmartyTags {
     private val MIDDLES = HashMap<String, Set<String>>()
     private val MODIFIERS = LinkedHashMap<String, Modifier>()
 
+    /** [Modifier.source] of PHP functions, and of modifiers that only Smarty 5 has. */
+    const val PHP = "PHP"
+    private const val SMARTY_5 = "Smarty 5"
+
     @JvmField
     val SMARTY_VARIABLE_PROPERTIES: List<String> = listOf(
         "now", "const", "config", "capture", "foreach", "section", "template", "template_object",
@@ -174,22 +178,22 @@ object SmartyTags {
         mod("str_repeat", "times")
         mod("strlen", "")
         mod("substr", "offset [, length]")
-        mod("empty", "", "Smarty 5")
-        mod("isset", "", "Smarty 5")
-        mod("join", "[separator]", "Smarty 5")
-        mod("raw", "", "Smarty 5")
-        mod("split", "separator [, limit]", "Smarty 5")
-        mod("trim", "", "PHP")
-        mod("ucfirst", "", "PHP")
-        mod("ucwords", "", "PHP")
-        mod("lcfirst", "", "PHP")
-        mod("strtolower", "", "PHP")
-        mod("strtoupper", "", "PHP")
-        mod("htmlspecialchars", "", "PHP")
-        mod("intval", "", "PHP")
-        mod("floatval", "", "PHP")
-        mod("var_dump", "", "PHP")
-        mod("print_r", "", "PHP")
+        mod("empty", "", SMARTY_5)
+        mod("isset", "", SMARTY_5)
+        mod("join", "[separator]", SMARTY_5)
+        mod("raw", "", SMARTY_5)
+        mod("split", "separator [, limit]", SMARTY_5)
+        mod("trim", "", PHP)
+        mod("ucfirst", "", PHP)
+        mod("ucwords", "", PHP)
+        mod("lcfirst", "", PHP)
+        mod("strtolower", "", PHP)
+        mod("strtoupper", "", PHP)
+        mod("htmlspecialchars", "", PHP)
+        mod("intval", "", PHP)
+        mod("floatval", "", PHP)
+        mod("var_dump", "", PHP)
+        mod("print_r", "", PHP)
         mod("debug_print_var", "")
         mod("void", "", "Yii2") // yii\smarty\Extension: discard the output, e.g. {$this->beginPage()|void}
     }
@@ -223,6 +227,16 @@ object SmartyTags {
 
     @JvmStatic
     fun allModifiers(): Collection<Modifier> = MODIFIERS.values.toList()
+
+    /** The modifiers to suggest: Smarty 5 has some more, but does not accept PHP functions; all when it is unknown. */
+    fun modifiersFor(version: SmartyVersion?): List<Modifier> {
+        val excluded = when {
+            version == null -> return MODIFIERS.values.toList()
+            version >= SmartyVersion.SMARTY_5 -> PHP
+            else -> SMARTY_5
+        }
+        return MODIFIERS.values.filter { it.source != excluded }
+    }
 
     // ---------------------------------------------------------------- registration
 

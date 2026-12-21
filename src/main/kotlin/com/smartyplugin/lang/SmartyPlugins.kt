@@ -26,6 +26,9 @@ interface SmartyPluginProvider {
     /** Whether a PHP function of this name exists (Smarty 3/4 accept PHP functions as modifiers). */
     fun isPhpFunction(project: Project, name: String): Boolean = false
 
+    /** Whether PHP registers modifiers whose names cannot be read: in a loop, by an extension, by a default handler. */
+    fun hasUnreadableModifiers(project: Project): Boolean = false
+
     companion object {
         @JvmField
         val EP_NAME: ExtensionPointName<SmartyPluginProvider> = ExtensionPointName.create("com.smartyplugin.pluginProvider")
@@ -54,6 +57,15 @@ object SmartyPlugins {
 
     fun isPhpFunction(project: Project, name: String): Boolean =
         SmartyPluginProvider.EP_NAME.extensionList.any { it.isPhpFunction(project, name) }
+
+    fun hasUnreadableModifiers(project: Project): Boolean =
+        CachedValuesManager.getManager(project).getCachedValue(project) {
+            CachedValueProvider.Result.create(
+                !DumbService.isDumb(project) && SmartyPluginProvider.EP_NAME.extensionList.any { it.hasUnreadableModifiers(project) },
+                PsiModificationTracker.getInstance(project),
+                DumbService.getInstance(project).modificationTracker,
+            )
+        }
 }
 
 /** Plugin files named like Smarty loads them from its plugins directories: function.name.php, block.name.php ... */

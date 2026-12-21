@@ -25,6 +25,11 @@ data class SmartyVersion(val major: Int, val minor: Int) : Comparable<SmartyVers
         @JvmField
         val TRAILING_COMMA_IN_ARRAYS = SmartyVersion(5, 5)
 
+        /** Unregistered PHP functions as modifiers log a deprecation notice. */
+        val PHP_MODIFIERS_DEPRECATED = SmartyVersion(4, 3)
+
+        val SMARTY_5 = SmartyVersion(5, 0)
+
         /** "4.5.1", "v5.5.0", "5.x-dev" ... */
         fun parse(text: String?): SmartyVersion? {
             val m = Regex("""^v?(\d+)(?:\.(\d+))?""").find(text?.trim() ?: return null) ?: return null

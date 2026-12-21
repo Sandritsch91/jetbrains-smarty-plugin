@@ -5,6 +5,13 @@
 ### Added
 
 - The modifiers `substr`, `strlen`, `round`, `str_repeat`, `mb_wordwrap` and `noprint`, and from Smarty 5 `join`, `split`, `raw`, `isset` and `empty`: completion, hover documentation, and no "Unknown modifier" warning
+- PHP functions as modifiers (`{$name|md5}`), with the PHP plugin: all of them complete for Smarty 3 and 4; for Smarty 5, which does not accept them, only those registered with `registerPlugin()`
+- Warning for PHP functions used as modifiers without being registered: deprecated since Smarty 4.3, rejected by Smarty 5. Nothing is reported when the Smarty version is unknown, or when modifiers are registered in a way the plugin cannot read (in a loop, by an extension class or a default plugin handler)
+
+### Changed
+
+- Modifiers that only Smarty 5 has are not suggested in Smarty 3 and 4 projects
+- Modifiers registered with `registerPlugin()` in libraries (`vendor`) are recognised too
 
 ### Fixed
 

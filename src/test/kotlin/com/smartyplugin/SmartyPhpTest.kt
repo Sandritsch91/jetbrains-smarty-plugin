@@ -374,6 +374,10 @@ class SmartyPhpTest : BasePlatformTestCase() {
 
         configureTemplate("templates/page2.tpl", "{\$x|sh<caret>}")
         myFixture.completeBasic()
+        // the registered modifier first, then the PHP function show()
+        assertEquals(listOf("shout", "show"), myFixture.lookupElementStrings)
+        myFixture.lookup.currentItem = myFixture.lookupElements!!.first()
+        myFixture.finishLookup(com.intellij.codeInsight.lookup.Lookup.NORMAL_SELECT_CHAR)
         myFixture.checkResult("{\$x|shout<caret>}")
 
         configureTemplate("templates/page3.tpl", "{hello}{\$x|shout}")

@@ -1,0 +1,12 @@
+<html>
+<body>
+Reports PHP functions used as modifiers without being registered, like <code>{$name|md5}</code>. Smarty 4.3 and later
+versions of Smarty 4 log a deprecation notice for them; Smarty 5 stops with "unknown modifier".
+<p>Register the function in PHP to keep using it:</p>
+<pre>$smarty-&gt;registerPlugin('modifier', 'md5', 'md5');</pre>
+<!-- tooltip end -->
+<p>Needs the PHP plugin and a known Smarty version (from <code>composer.lock</code> or the Smarty settings). Nothing is
+reported when the project registers modifiers in a way that cannot be read, for example in a loop, with a Smarty
+extension class or with a default plugin handler.</p>
+</body>
+</html>

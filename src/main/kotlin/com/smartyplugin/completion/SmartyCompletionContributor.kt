@@ -17,10 +17,12 @@ import com.intellij.psi.util.PsiTreeUtil
 import com.smartyplugin.lang.SmartyDelimiters
 import com.smartyplugin.lang.SmartyIcons
 import com.smartyplugin.lang.SmartyLanguage
-import com.smartyplugin.lang.SmartyTags
+import com.smartyplugin.lang.SmartyPhpFunctionModifiers
 import com.smartyplugin.lang.SmartyPluginProvider
 import com.smartyplugin.lang.SmartyPlugins
+import com.smartyplugin.lang.SmartyTags
 import com.smartyplugin.lang.SmartyVariableProvider
+import com.smartyplugin.lang.SmartyVersion
 import com.smartyplugin.lexer.SmartyTokenTypes.AT
 import com.smartyplugin.lexer.SmartyTokenTypes.ATTR_NAME
 import com.smartyplugin.lexer.SmartyTokenTypes.DOT
@@ -328,10 +330,12 @@ class SmartyCompletionContributor : CompletionContributor() {
         // ------------------------------------------------------------ modifiers
 
         fun completeModifiers(project: com.intellij.openapi.project.Project, rs: CompletionResultSet) {
+            val builtIn = SmartyTags.modifiersFor(SmartyVersion.of(project))
             // Smarty's own plugins (vendor/smarty/.../modifier.truncate.php) are listed as built-ins
-            val seen = SmartyTags.allModifiers().mapTo(HashSet()) { it.name }
+            val seen = builtIn.filter { it.source != SmartyTags.PHP }.mapTo(HashSet()) { it.name }
+            val registered = HashSet<String>()
             for (p in SmartyPlugins.modifiers(project)) {
-                if (!seen.add(p.name)) continue
+                if (p.name in seen || !registered.add(p.name)) continue
                 rs.addElement(
                     PrioritizedLookupElement.withPriority(
                         LookupElementBuilder.create(p.name).withIcon(AllIcons.Nodes.Function).withTypeText(p.source, true),
@@ -339,12 +343,15 @@ class SmartyCompletionContributor : CompletionContributor() {
                     ),
                 )
             }
-            for (m in SmartyTags.allModifiers()) {
+            for (m in builtIn) {
+                if (m.name in registered) continue // a PHP function that the project registers
+                val php = m.source == SmartyTags.PHP
                 val element = LookupElementBuilder.create(m.name)
                     .withIcon(AllIcons.Nodes.Function)
                     .withTailText(if (m.signature.isEmpty()) null else " " + m.signature, true)
                     .withTypeText(m.source, true)
-                rs.addElement(PrioritizedLookupElement.withPriority(element, if (m.source == "PHP") -1.0 else 0.0))
+                    .withStrikeoutness(php && SmartyPhpFunctionModifiers.isDeprecated(project, m.name))
+                rs.addElement(PrioritizedLookupElement.withPriority(element, if (php) -1.0 else 0.0))
             }
         }
 
