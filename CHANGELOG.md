@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- The modifiers `substr`, `strlen`, `round`, `str_repeat`, `mb_wordwrap` and `noprint`, and from Smarty 5 `join`, `split`, `raw`, `isset` and `empty`: completion, hover documentation, and no "Unknown modifier" warning
+
+### Fixed
+
+- `explode` shows its parameters in the right order: the value is the separator (`{","|explode:$list}`)
+
 ## [0.2.8] - 2026-12-09
 
 ### Fixed

@@ -161,6 +161,18 @@ class SmartyEditingTest : BasePlatformTestCase() {
         myFixture.checkResult("{\$name|upper<caret>}")
     }
 
+    /** Every modifier that Smarty 3.1, 4 and 5 bring along (libs/plugins, DefaultExtension). */
+    fun testAllSmartyModifiersAreKnown() {
+        val expected = (
+            "capitalize cat count count_characters count_paragraphs count_sentences count_words date_format debug_print_var " +
+                "default empty escape explode from_charset implode in_array indent is_array isset join json_encode lower " +
+                "mb_wordwrap nl2br noprint number_format raw regex_replace replace round spacify split str_repeat " +
+                "string_format strip strip_tags strlen substr to_charset truncate unescape upper wordwrap"
+            ).split(" ")
+        val offered = completionAt("{\$name|<caret>}").toSet()
+        assertEquals(emptyList<String>(), expected.filter { it !in offered })
+    }
+
     fun testVariableCompletion() {
         myFixture.configureByText("c.tpl", "{assign var=\"fooBar\" value=1}{foreach \$list as \$entry}{/foreach}{\$f<caret>}")
         myFixture.completeBasic()
