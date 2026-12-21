@@ -123,7 +123,8 @@ class SmartyCompletionContributor : CompletionContributor() {
             val d = SmartyDelimiters.of(context.project)
             val braceFollows = startsWith(text, tail, d.right)
             if (tag.takesArguments) {
-                if (!braceFollows && (tail >= text.length || text[tail] != ' ')) {
+                // also before the "}" that the IDE added with the "{": the arguments go in between
+                if (tail >= text.length || text[tail] != ' ') {
                     doc.insertString(tail, " ")
                 }
                 context.editor.caretModel.moveToOffset(tail + 1)
@@ -132,12 +133,12 @@ class SmartyCompletionContributor : CompletionContributor() {
                 }
                 return
             }
-            var insert = if (braceFollows) "" else d.right
+            // after the "}", which may be there already
+            if (!braceFollows) doc.insertString(tail, d.right)
             val caret = tail + d.right.length
             if (tag.kind == SmartyTags.Kind.BLOCK) {
-                insert += d.closeTag(tag.name)
+                doc.insertString(caret, d.closeTag(tag.name))
             }
-            doc.insertString(tail, insert)
             context.editor.caretModel.moveToOffset(caret)
         }
     }

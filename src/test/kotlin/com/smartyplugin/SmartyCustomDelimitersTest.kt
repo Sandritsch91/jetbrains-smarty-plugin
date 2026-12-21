@@ -44,6 +44,14 @@ class SmartyCustomDelimitersTest : BasePlatformTestCase() {
         return sb.toString().trim()
     }
 
+    /** The IDE adds one "}" with the "{{"; the closing tag comes when it is typed over. */
+    fun testClosingTagWhenTypingOverTheDelimiter() {
+        SmartySettings.getInstance(project).setDelimiters(BRACES)
+        myFixture.configureByText("over.tpl", "<p><caret></p>")
+        myFixture.type("{{if \$a}}")
+        myFixture.checkResult("<p>{{if \$a}}<caret>{{/if}}</p>")
+    }
+
     fun testLexer() {
         assertEquals(
             "TEMPLATE_TEXT(<p>{if \$a}x</p>) LDELIM({{) VARIABLE(\$b) PIPE(|) MODIFIER_NAME(upper) RDELIM(}}) " +

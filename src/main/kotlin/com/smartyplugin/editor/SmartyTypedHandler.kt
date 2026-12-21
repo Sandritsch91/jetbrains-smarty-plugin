@@ -1,10 +1,13 @@
 package com.smartyplugin.editor
 
 import com.intellij.codeInsight.AutoPopupController
+import com.intellij.codeInsight.CodeInsightSettings
 import com.intellij.codeInsight.editorActions.TypedHandlerDelegate
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.fileTypes.FileType
 import com.intellij.openapi.project.Project
 import com.intellij.psi.PsiDocumentManager
+import com.intellij.psi.PsiElement
 import com.intellij.psi.PsiFile
 import com.intellij.psi.PsiFileFactory
 import com.smartyplugin.lang.SmartyDelimiters
@@ -22,6 +25,20 @@ import com.smartyplugin.psi.SmartyPsiUtil
  * - Typing `$`, `|`, `->` or `::` inside a tag opens completion.
  */
 class SmartyTypedHandler : TypedHandlerDelegate() {
+
+    /** Typing over the `}` that the IDE added with the `{`: [charTyped] is not called then. */
+    override fun beforeCharTyped(c: Char, project: Project, editor: Editor, file: PsiFile, fileType: FileType): Result {
+        if (c != '}' || file.viewProvider !is SmartyFileViewProvider) return Result.CONTINUE
+        if (!CodeInsightSettings.getInstance().AUTOINSERT_PAIR_BRACKET) return Result.CONTINUE
+        val offset = editor.caretModel.offset
+        val text = editor.document.charsSequence
+        if (offset >= text.length || text[offset] != c) return Result.CONTINUE
+        val d = SmartyDelimiters.of(project)
+        editor.caretModel.moveToOffset(offset + 1)
+        if (endsWith(editor, d.right) && insertCloseTag(project, editor, file, d) == Result.STOP) return Result.STOP
+        editor.caretModel.moveToOffset(offset)
+        return Result.CONTINUE
+    }
 
     override fun charTyped(c: Char, project: Project, editor: Editor, file: PsiFile): Result {
         if (file.viewProvider !is SmartyFileViewProvider) return Result.CONTINUE
@@ -110,10 +127,26 @@ class SmartyTypedHandler : TypedHandlerDelegate() {
             val tag = element.parent
             if (!SmartyPsiUtil.isType(tag, OPEN_TAG) || tag.textRange.endOffset != offset) return Result.CONTINUE
             val block = tag.parent
-            if (!SmartyPsiUtil.isType(block, BLOCK) || SmartyPsiUtil.closeTag(block.node) != null) return Result.CONTINUE
+            if (!SmartyPsiUtil.isType(block, BLOCK)) return Result.CONTINUE
             val name = SmartyPsiUtil.blockName(block.node) ?: return Result.CONTINUE
+            if (SmartyPsiUtil.closeTag(block.node) != null && !tookClosingTag(block, name)) return Result.CONTINUE
             doc.insertString(offset, d.closeTag(name))
             return Result.STOP
+        }
+
+        /**
+         * `{if $a}{if $b}|{/if}`: the parser gives the closing tag to the inner block, so it is an outer one of the
+         * same name that has lost it.
+         */
+        private fun tookClosingTag(block: PsiElement, name: String): Boolean {
+            var outer = block.node.treeParent
+            while (outer != null) {
+                if (outer.elementType === BLOCK && SmartyPsiUtil.blockName(outer) == name && SmartyPsiUtil.closeTag(outer) == null) {
+                    return true
+                }
+                outer = outer.treeParent
+            }
+            return false
         }
     }
 }

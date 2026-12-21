@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Choosing a tag from completion where the IDE has already added the `}` (typing `{` right before another tag, as in `<p>{…}</p>`): the caret is inside the tag, `{include |}`, no longer after it; `{strip}` and other blocks without arguments are no longer torn apart
+- Typing the `}` of an opening tag over the one the IDE has added inserts the closing tag too: `<p>{if $a}{/if}</p>`. Also directly inside a block of the same name, where the `{/if}` that follows belongs to the outer `{if}`
+
 ## [0.2.9] - 2026-12-21
 
 ### Added

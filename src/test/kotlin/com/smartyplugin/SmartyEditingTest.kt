@@ -151,6 +151,49 @@ class SmartyEditingTest : BasePlatformTestCase() {
         myFixture.checkResult("{strip}<caret>{/strip}")
     }
 
+    /** Before a tag, the IDE adds the "}" as soon as "{" is typed: completion has to work with it. */
+    fun testTagCompletionWithAutoInsertedBrace() {
+        fun choose(tag: String): String {
+            myFixture.configureByText("c.tpl", "<p><caret></p>")
+            myFixture.type("{")
+            assertText("<p>{<caret>}</p>")
+            myFixture.type(tag.dropLast(1))
+            myFixture.completeBasic()
+            myFixture.lookupElements?.first { it.lookupString == tag }?.let {
+                myFixture.lookup.currentItem = it
+                myFixture.finishLookup(Lookup.NORMAL_SELECT_CHAR)
+            }
+            return StringBuilder(myFixture.editor.document.text).insert(myFixture.caretOffset, "<caret>").toString()
+        }
+        assertEquals("<p>{include <caret>}</p>", choose("include"))
+        assertEquals("<p>{foreach <caret>}</p>", choose("foreach"))
+        assertEquals("<p>{if <caret>}</p>", choose("if"))
+        assertEquals("<p>{strip}<caret>{/strip}</p>", choose("strip"))
+        assertEquals("<p>{ldelim}<caret></p>", choose("ldelim"))
+    }
+
+    /** Also when the "}" is there already, added by the IDE with the "{", and typed over. */
+    fun testClosingTagWhenTypingOverTheBrace() {
+        fun typed(before: String, text: String): String {
+            myFixture.configureByText("c.tpl", before)
+            myFixture.type(text)
+            return StringBuilder(myFixture.editor.document.text).insert(myFixture.caretOffset, "<caret>").toString()
+        }
+        assertEquals("<p>{if \$a}<caret>{/if}</p>", typed("<p><caret></p>", "{if \$a}"))
+        assertEquals("<p>{foreach \$a as \$b}<caret>{/foreach}</p>", typed("<p><caret></p>", "{foreach \$a as \$b}"))
+        // no second closing tag, and none for tags without one
+        assertEquals("<p>{if \$a}<caret>x{/if}</p>", typed("<p>{if \$a<caret>}x{/if}</p>", "}"))
+        assertEquals("<p>{include 'a.tpl'}<caret></p>", typed("<p><caret></p>", "{include 'a.tpl'}"))
+        assertEquals("<p>{\$a}<caret></p>", typed("<p><caret></p>", "{\$a}"))
+        // the {/if} that follows belongs to the outer {if}
+        assertEquals("{if \$a}{if \$b}<caret>{/if}{/if}", typed("{if \$a}<caret>{/if}", "{if \$b}"))
+        assertEquals("{if \$a}\n{if \$b}<caret>{/if}\n{/if}", typed("{if \$a}\n<caret>\n{/if}", "{if \$b}"))
+        assertEquals("{if \$a}{if \$b}<caret>{/if}{/if}", typed("{if \$a}{if \$b<caret>}{/if}{/if}", "}"))
+        assertEquals("{if \$a}{if \$b}{if \$c}<caret>{/if}{/if}{/if}", typed("{if \$a}{if \$b}<caret>{/if}{/if}", "{if \$c}"))
+        // JavaScript braces are left alone
+        assertEquals("<script>f({ a: 1 }<caret>)</script>", typed("<script>f({ a: 1 <caret>})</script>", "}"))
+    }
+
     fun testModifierCompletion() {
         myFixture.configureByText("c.tpl", "{\$name|upp<caret>}")
         myFixture.completeBasic()
