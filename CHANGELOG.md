@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.11] - 2026-12-21
+
 ### Fixed
 
 - The quick fix *Insert {/if}* for an unclosed block puts the closing tag on its own line, indented like the opening tag, no longer behind the last line of the content. What follows the indented content stays outside of the block
@@ -125,7 +127,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.10...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.11...HEAD
+[0.2.11]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.10...v0.2.11
 [0.2.10]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.9...v0.2.10
 [0.2.9]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.8...v0.2.9
 [0.2.8]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.7...v0.2.8
