@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.10] - 2026-12-21
+
 ### Fixed
 
 - Choosing a tag from completion where the IDE has already added the `}` (typing `{` right before another tag, as in `<p>{…}</p>`): the caret is inside the tag, `{include |}`, no longer after it; `{strip}` and other blocks without arguments are no longer torn apart
@@ -119,7 +121,8 @@ First release.
 - With the PHP plugin: variables passed from PHP with their types, member completion and navigation, hover documentation, navigation from `render()` to the template
 - Yii2: widgets as tags and in configuration arrays, `$app` / `$this`, the yii2-smarty functions and blocks, routes and translations
 
-[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.9...HEAD
+[Unreleased]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.10...HEAD
+[0.2.10]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.9...v0.2.10
 [0.2.9]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.8...v0.2.9
 [0.2.8]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.7...v0.2.8
 [0.2.7]: https://github.com/Sandritsch91/jetbrains-smarty-plugin/compare/v0.2.6...v0.2.7
