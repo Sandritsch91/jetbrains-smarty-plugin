@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The quick fix *Insert {/if}* for an unclosed block puts the closing tag on its own line, indented like the opening tag, no longer behind the last line of the content. What follows the indented content stays outside of the block
+
 ## [0.2.10] - 2026-12-21
 
 ### Fixed
